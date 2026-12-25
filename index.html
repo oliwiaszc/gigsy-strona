@@ -2,7 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Gigsy</title>
 <meta name="claude:search" content="Serwis ogłoszeń z drobnymi zleceniami dla młodzieży w wieku 15–18 lat, w stylu portalu z ogłoszeniami. Najpierw wybierasz, czy chcesz dorobić, czy szukasz pomocy; potem przeglądasz i filtrujesz ogłoszenia po wieku, kategorii i mieście albo dodajesz własne przez przejrzysty formularz. Wygląda jak tablica ogłoszeń z kartkami do oderwania, w kolorach fioletu i czerni, z białym tekstem i logo gigsy.">
 <link rel="icon" href="icon.png">
@@ -171,6 +172,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cyan);outline:none;bo
 .swap{text-align:center;margin:18px 0 0;color:var(--mut)}
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px #0a0410 inset;caret-color:var(--ink);transition:background-color 9999s}
 .editbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(199,125,255,.1);border:1px solid rgba(199,125,255,.45);border-radius:12px;padding:12px 16px;font-weight:700}
+.rep{justify-self:start;font-size:14px;color:var(--mut)}
 .lnk{appearance:none;background:none;border:0;padding:0;color:var(--cyan);font:inherit;text-decoration:underline;cursor:pointer}
 .prof{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:grid;gap:10px;max-width:760px}
 .prof dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 20px;margin:0}
@@ -186,6 +188,60 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .st.koniec{color:var(--mut)}
 .danger{border-color:var(--err)!important;color:var(--err)!important}
 
+/* telefon */
+.burger,.ftog{display:none}
+@media(hover:none){.pick:hover{transform:none}.note:hover{box-shadow:none}}
+@media(max-width:820px){
+  header .nav{flex-wrap:wrap;gap:10px;padding:8px max(16px,env(safe-area-inset-left))}
+  .logo img{height:36px}
+  .nav a.l:not(.acc){display:none}
+  .nav a.l.acc{padding:7px 14px;font-size:15px}
+  .burger{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;padding:0}
+  .burger span,.burger span::before,.burger span::after{display:block;width:20px;height:2px;border-radius:2px;background:#fff;position:relative;transition:transform .2s,background .2s}
+  .burger span::before,.burger span::after{content:"";position:absolute;left:0}
+  .burger span::before{top:-6px}.burger span::after{top:6px}
+  header.open .burger span{background:transparent}
+  header.open .burger span::before{transform:translateY(6px) rotate(45deg)}
+  header.open .burger span::after{transform:translateY(-6px) rotate(-45deg)}
+  header.open .nav a.l:not(.acc){display:block;order:10;flex:1 0 100%;padding:14px 4px;font-size:18px;opacity:1;border-bottom:1px solid var(--line);border-image:none}
+  header.open .nav a.l.on:not(.acc){color:var(--cyan)}
+  header.open .nav a.l:not(.acc):last-of-type{border-bottom:0}
+}
+@media(max-width:900px){
+  .filters{padding:14px;gap:12px}
+  .filters h3{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px}
+  .ftog{display:inline-flex;align-items:center;gap:6px;appearance:none;background:none;border:2px solid var(--line);border-radius:999px;color:var(--cyan);font:800 14px var(--fb);padding:6px 12px;cursor:pointer;min-height:36px}
+  .ftog::after{content:"▾";transition:transform .2s}
+  .filters.open .ftog::after{transform:rotate(180deg)}
+  .filters:not(.open)>:not(h3):not(:nth-child(2)){display:none}
+}
+@media(max-width:600px){
+  body{font-size:15.5px}
+  .band{padding:24px 16px}
+  .hero p.lead{font-size:16px;margin:10px 0 22px}
+  .pick{padding-top:30px}
+  .pick p{font-size:15px}
+  .trust{flex-direction:column;gap:6px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .tabs a{text-align:center;padding:12px 6px;font-size:14px}
+  .phead p{font-size:15px}
+  .grid{gap:14px}
+  .note{padding:20px 16px 0}
+  .tear{margin:auto -16px 0;padding:10px 16px}
+  .step{padding:16px 14px 18px;border-radius:14px}
+  .step legend{font-size:18px}
+  .actions .btn{flex:1 1 auto}
+  .form>.actions{flex-direction:column;align-items:stretch;text-align:center}
+  .done,.gate{padding:20px}
+  .prof{padding:16px}
+  .mi{padding:14px}
+  .res .btn{flex:1 1 100%}
+  .chip span{min-height:40px;padding:7px 12px}
+  dialog{width:100%;max-width:100%;max-height:92vh;max-height:92dvh;margin:auto 0 0;border-radius:20px 20px 0 0;border-bottom:0}
+  .dh{padding:16px}
+  .db{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .foot{gap:18px}
+}
 /* dialog */
 dialog{border:1px solid var(--line);border-radius:18px;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 0 50px rgba(147,51,234,.35)}
 dialog::backdrop{background:rgba(0,0,0,.8)}
@@ -221,6 +277,7 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
     <a class="l" href="#o-nas" data-nav="o-nas">O nas</a>
     <a class="l" href="#regulamin" data-nav="regulamin">Regulamin</a>
     <a class="l acc" href="#konto" data-nav="konto" id="navKonto">Zaloguj się</a>
+    <button class="burger" type="button" id="burger" aria-label="Menu" aria-expanded="false"><span></span></button>
   </nav>
 </header>
 
@@ -305,7 +362,7 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
   <div class="band" data-sub="mlodzi">
     <div class="wrap lay">
       <aside class="filters" aria-label="Filtry zleceń">
-        <h3>Szukaj zleceń</h3>
+        <h3><button class="ftog" type="button" aria-expanded="false">Więcej filtrów</button><span>Szukaj zleceń</span></h3>
         <div><label class="lb" for="zq">Czego szukasz?</label><input type="search" id="zq" placeholder="np. pies, matematyka"></div>
         <div><span class="lb" id="zageL">Mam lat</span>
           <div class="chips" role="radiogroup" aria-labelledby="zageL">
@@ -379,7 +436,7 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
   <div class="band" data-sub="dorosli">
     <div class="wrap lay">
       <aside class="filters" aria-label="Filtry pomocników">
-        <h3>Szukaj pomocników</h3>
+        <h3><button class="ftog" type="button" aria-expanded="false">Więcej filtrów</button><span>Szukaj pomocników</span></h3>
         <div><label class="lb" for="oq">W czym ma pomóc?</label><input type="search" id="oq" placeholder="np. angielski, ogród"></div>
         <div><span class="lb" id="oageL">Wiek pomocnika</span>
           <div class="chips" aria-labelledby="oageL">
@@ -609,6 +666,20 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
       </fieldset>
       <div class="actions"><button class="btn" type="submit">Wyślij propozycję</button><button class="btn ghost" type="button" data-close>Anuluj</button></div>
     </form>
+    <form class="form" id="formX" novalidate hidden>
+      <div class="sum" hidden></div>
+      <fieldset class="step"><legend>Co jest nie tak?</legend>
+        <div class="field" data-min="1" data-msg="Wybierz powód."><div class="chips" style="flex-direction:column;align-items:stretch">
+          <label class="chip"><input type="radio" name="x_pow" value="Nieodpowiednie treści"><span>Nieodpowiednie treści (wulgaryzmy, obraźliwe)</span></label>
+          <label class="chip"><input type="radio" name="x_pow" value="Podejrzane lub niebezpieczne"><span>Podejrzane albo niebezpieczne dla nastolatka</span></label>
+          <label class="chip"><input type="radio" name="x_pow" value="Oszustwo lub spam"><span>Oszustwo, reklama albo spam</span></label>
+          <label class="chip"><input type="radio" name="x_pow" value="Inne"><span>Coś innego</span></label>
+        </div><small class="msg"></small></div>
+        <div class="field"><label class="lb" for="x_opis">Opisz krótko (nieobowiązkowe)</label><textarea id="x_opis" maxlength="300" placeholder="Co cię zaniepokoiło?"></textarea></div>
+        <div class="hint">Zgłoszenie zobaczy tylko nasz zespół.</div>
+      </fieldset>
+      <div class="actions"><button class="btn" type="submit">Wyślij zgłoszenie</button><button class="btn ghost" type="button" data-close>Anuluj</button></div>
+    </form>
     <div class="det" id="det" hidden></div>
     <div class="done" id="doneD" hidden>
       <h2 id="doneDT"></h2>
@@ -768,6 +839,11 @@ function route(){
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
+/* menu na telefonie */
+const hdr=$('header');
+$('#burger').addEventListener('click',()=>{const o=hdr.classList.toggle('open');$('#burger').setAttribute('aria-expanded',o)});
+hdr.addEventListener('click',e=>{if(e.target.closest('a')){hdr.classList.remove('open');$('#burger').setAttribute('aria-expanded',false)}});
+$$('.ftog').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.filters').classList.toggle('open');b.setAttribute('aria-expanded',o);b.firstChild.textContent=o?'Mniej filtrów':'Więcej filtrów'}));
 
 /* forms */
 function guardSync(f){
@@ -937,14 +1013,14 @@ const dlg=$('#dlg');let cur=null;
 const row=(t,v,cls)=>v||v===0?`<div><dt>${t}</dt><dd${cls?` class="${cls}"`:''}>${v}</dd></div>`:'';
 function openDet(k,it){
   if(!it)return;
-  ['#formA','#formC','#doneD'].forEach(x=>$(x).hidden=true);
+  ['#formA','#formC','#formX','#doneD'].forEach(x=>$(x).hidden=true);
   const d=$('#det');
   if(k==='z'){
     $('#dlgT').textContent=it.title;$('#dlgS').textContent=`${CATS[it.cat]||it.cat} · ${it.city}${it.dist?', '+it.dist:''}`;
-    d.innerHTML=`<p class="full">${esc(it.desc)}</p><dl>${row('Kwota',esc(it.pay)+' zł '+esc(it.unit),'pay')}${row('Kiedy',esc(it.when))}${row('Ile potrwa',esc(it.len))}${row('Jak często',esc(it.freq))}${row('Wiek',+it.min===18?'tylko 18 lat':'od '+esc(it.min)+' lat')}${row('Dodane',esc(it.who)+', '+ago(it.t))}</dl><div class="actions"><button class="btn" type="button" data-apply="${esc(it.id)}">Zgłoś się</button><button class="btn ghost" type="button" data-close>Zamknij</button></div>`;
+    d.innerHTML=`<p class="full">${esc(it.desc)}</p><dl>${row('Kwota',esc(it.pay)+' zł '+esc(it.unit),'pay')}${row('Kiedy',esc(it.when))}${row('Ile potrwa',esc(it.len))}${row('Jak często',esc(it.freq))}${row('Wiek',+it.min===18?'tylko 18 lat':'od '+esc(it.min)+' lat')}${row('Dodane',esc(it.who)+', '+ago(it.t))}</dl><div class="actions"><button class="btn" type="button" data-apply="${esc(it.id)}">Zgłoś się</button><button class="btn ghost" type="button" data-close>Zamknij</button></div><button class="lnk rep" type="button" data-report="z:${esc(it.id)}">Zgłoś to ogłoszenie do moderacji</button>`;
   }else{
     $('#dlgT').textContent=it.title;$('#dlgS').textContent=`${it.name} · ${it.age} lat · ${it.city}${it.dist?', '+it.dist:''}`;
-    d.innerHTML=`<div class="tags">${(it.cats||[]).map(c=>`<span class="tag">${esc(CATS[c]||c)}</span>`).join('')}</div><p class="full">${esc(it.desc)}</p><dl>${row('Dni',esc((it.days||[]).join(', ')))}${row('Godziny',esc(it.hours))}${row('Stawka',esc(it.rate)+' zł / '+esc(it.unit),'pay')}${row('Dodane',ago(it.t))}</dl><div class="actions"><button class="btn" type="button" data-contact="${esc(it.id)}">Zaproponuj zadanie</button><button class="btn ghost" type="button" data-close>Zamknij</button></div>`;
+    d.innerHTML=`<div class="tags">${(it.cats||[]).map(c=>`<span class="tag">${esc(CATS[c]||c)}</span>`).join('')}</div><p class="full">${esc(it.desc)}</p><dl>${row('Dni',esc((it.days||[]).join(', ')))}${row('Godziny',esc(it.hours))}${row('Stawka',esc(it.rate)+' zł / '+esc(it.unit),'pay')}${row('Dodane',ago(it.t))}</dl><div class="actions"><button class="btn" type="button" data-contact="${esc(it.id)}">Zaproponuj zadanie</button><button class="btn ghost" type="button" data-close>Zamknij</button></div><button class="lnk rep" type="button" data-report="o:${esc(it.id)}">Zgłoś to ogłoszenie do moderacji</button>`;
   }
   d.hidden=false;
   if(!dlg.open)dlg.showModal();dlg.querySelector('.db').scrollTop=0;
@@ -962,7 +1038,7 @@ function openDlg(kind,item){
   cur=item;
   if(kind==='a'&&+me.wiek<+item.min){$('#dlgT').textContent='Zgłoś się: '+item.title;$('#dlgS').textContent='';doneDlg('To zlecenie jest dla starszych',`Zlecenie jest dla osób ${+item.min===18?'w wieku 18 lat':'od '+item.min+' lat'}. Poszukaj innego, na pewno coś się znajdzie!`);if(!dlg.open)dlg.showModal();return}
   ['#formA','#formC'].forEach(s=>{const f=$(s);f.hidden=true;f.reset();f.querySelector('.sum').hidden=true;$$('.field',f).forEach(x=>{x.classList.remove('err');const m=x.querySelector('.msg');if(m)m.textContent=''});guardSync(f)});
-  $('#doneD').hidden=true;$('#det').hidden=true;
+  $('#doneD').hidden=true;$('#det').hidden=true;$('#formX').hidden=true;
   if(kind==='a'){$('#dlgT').textContent='Zgłoś się: '+item.title;$('#dlgS').textContent=`${item.city}, ${item.pay} zł ${item.unit}, ${+item.min===18?'18 lat':'od '+item.min+' lat'}`;$('#formA').hidden=false;
     $$('#a_age option').forEach(o=>o.disabled=o.value!==''&&+o.value<+item.min)}
   else{$('#dlgT').textContent='Zaproponuj zadanie: '+item.name;$('#dlgS').textContent=`${item.title} (${item.age} lat, ${item.city})`;$('#formC').hidden=false}
@@ -976,10 +1052,29 @@ document.addEventListener('click',e=>{
   if(d&&!a&&!c){const[k,id]=d.dataset.det.split(':');openDet(k,(k==='z'?allZ():allO()).find(x=>x.id===id))}
   if(a)openDlg('a',allZ().find(z=>z.id===a.dataset.apply));
   if(c)openDlg('c',allO().find(o=>o.id===c.dataset.contact));
+  const rp=e.target.closest('[data-report]');if(rp)openReport(rp.dataset.report);
   if(e.target.closest('[data-close]'))dlg.close();
 });
+let repId=null;
+function openReport(ref){
+  const[k,id]=ref.split(':'),it=(k==='z'?allZ():allO()).find(x=>x.id===id);if(!it)return;
+  $('#dlgT').textContent='Zgłoś ogłoszenie';$('#dlgS').textContent=it.title;
+  if(!ses){doneDlg('Potrzebne konto','Zgłaszać ogłoszenia mogą zalogowane osoby. Dzięki temu wiemy, że zgłoszenie jest prawdziwe.',true);return}
+  repId=id;const f=$('#formX');f.reset();f.querySelector('.sum').hidden=true;$$('.field',f).forEach(x=>{x.classList.remove('err');const m=x.querySelector('.msg');if(m)m.textContent=''});
+  ['#det','#formA','#formC','#doneD'].forEach(x=>$(x).hidden=true);f.hidden=false;dlg.querySelector('.db').scrollTop=0;
+}
+$('#formX').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;if(!validate(f))return;
+  const b=f.querySelector('[type=submit]');b.disabled=true;
+  try{
+    const r=await rpc('zglos_ogloszenie',{p_id:repId,p_powod:checked('x_pow')[0],p_opis:val('x_opis')});
+    if(r&&r.status==='juz')doneDlg('Już to zgłaszałeś','Twoje wcześniejsze zgłoszenie czeka na sprawdzenie. Dziękujemy!');
+    else{doneDlg('Dziękujemy za zgłoszenie!',r&&r.ukryte?'Ogłoszenie zniknęło z tablicy. Ktoś z naszego zespołu sprawdzi je i zdecyduje, czy może wrócić.':'Ktoś z naszego zespołu przyjrzy się temu ogłoszeniu.');if(r&&r.ukryte)load()}
+  }catch(err){const sm=f.querySelector('.sum');sm.hidden=false;sm.textContent=err.message}
+  finally{b.disabled=false}
+});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-function doneDlg(t,p,login){$('#doneDL').hidden=!login;$('#doneDX').hidden=!!login;$('#det').hidden=true;$('#formA').hidden=true;$('#formC').hidden=true;$('#doneDT').textContent=t;$('#doneDP').textContent=p;$('#doneD').hidden=false;dlg.querySelector('.db').scrollTop=0}
+function doneDlg(t,p,login){$('#doneDL').hidden=!login;$('#doneDX').hidden=!!login;$('#det').hidden=true;$('#formX').hidden=true;$('#formA').hidden=true;$('#formC').hidden=true;$('#doneDT').textContent=t;$('#doneDP').textContent=p;$('#doneD').hidden=false;dlg.querySelector('.db').scrollTop=0}
 $('#formA').addEventListener('submit',e=>{e.preventDefault();if(!validate(e.target))return;
   const minor=+val('a_age')<18;
   doneDlg('Zgłoszenie gotowe!',`W serwisie zgłoszenie trafiłoby do: ${cur.who}${minor?', a kopia do twojego opiekuna':''}. To wersja pokazowa, więc wiadomość nie została nigdzie wysłana.`)});
