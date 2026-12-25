@@ -127,7 +127,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.9);backdrop-filte
 /* form controls */
 label.lb,.lb{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
 .req{color:var(--pink)}
-input[type=text],input[type=email],input[type=tel],input[type=number],input[type=search],select,textarea{width:100%;font:16px var(--fb);color:var(--ink);background:#0a0410;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=search],input[type=password],select,textarea{width:100%;font:16px var(--fb);color:var(--ink);background:#0a0410;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
 input::placeholder,textarea::placeholder{color:#8f7aa8}
 select option{background:#120a1c;color:var(--ink)}
 textarea{min-height:110px;resize:vertical}
@@ -160,6 +160,32 @@ input:focus,select:focus,textarea:focus{border-color:var(--cyan);outline:none;bo
 .done{max-width:760px;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:28px;display:grid;gap:12px}
 .done h2{color:var(--ok)}
 .intro{max-width:760px;margin-bottom:20px}
+/* konto */
+.nav a.l.acc{border:2px solid var(--cyan);border-radius:999px;padding:6px 14px;color:var(--cyan);opacity:1}
+.nav a.l.acc.on,.nav a.l.acc:hover{background:rgba(199,125,255,.14);border-image:none}
+.gate{max-width:760px;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:24px 28px;display:grid;gap:12px}
+.gate h3{margin:0}
+.auth{max-width:560px;margin:0 auto}
+.auth .form{max-width:none}
+.info{background:rgba(199,125,255,.12);border:2px solid var(--cyan);border-radius:12px;padding:12px 16px;font-weight:700}
+.swap{text-align:center;margin:18px 0 0;color:var(--mut)}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px #0a0410 inset;caret-color:var(--ink);transition:background-color 9999s}
+.editbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(199,125,255,.1);border:1px solid rgba(199,125,255,.45);border-radius:12px;padding:12px 16px;font-weight:700}
+.lnk{appearance:none;background:none;border:0;padding:0;color:var(--cyan);font:inherit;text-decoration:underline;cursor:pointer}
+.prof{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:grid;gap:10px;max-width:760px}
+.prof dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 20px;margin:0}
+.prof dt{font-size:13px;color:var(--mut)}.prof dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.mine{display:grid;gap:12px;max-width:760px}
+.mi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:grid;gap:8px}
+.mi h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.mi .actions .btn{min-height:38px;padding:6px 14px;font-size:15px}
+.st{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800;border:1px solid var(--line)}
+.st.ok{color:#c9f7d4;border-color:#3f8f5a;background:rgba(63,143,90,.18)}
+.st.mod{color:#ffe7a3;border-color:#a8862c;background:rgba(168,134,44,.18)}
+.st.rej{color:var(--err);border-color:var(--err);background:rgba(255,138,240,.1)}
+.st.koniec{color:var(--mut)}
+.danger{border-color:var(--err)!important;color:var(--err)!important}
+
 /* dialog */
 dialog{border:1px solid var(--line);border-radius:18px;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 0 50px rgba(147,51,234,.35)}
 dialog::backdrop{background:rgba(0,0,0,.8)}
@@ -194,6 +220,7 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
     <a class="l" href="#dorosli" data-nav="dorosli">Szukam pomocy</a>
     <a class="l" href="#o-nas" data-nav="o-nas">O nas</a>
     <a class="l" href="#regulamin" data-nav="regulamin">Regulamin</a>
+    <a class="l acc" href="#konto" data-nav="konto" id="navKonto">Zaloguj się</a>
   </nav>
 </header>
 
@@ -303,19 +330,16 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
   <div class="band" data-sub="mlodzi-dodaj">
     <div class="wrap">
       <div class="intro"><h2>Dodaj swoją ofertę pomocy</h2><p class="mut">Napisz, w czym możesz pomóc. Dorośli z okolicy zobaczą twoje ogłoszenie i wyślą propozycję. Pola z gwiazdką są wymagane.</p></div>
+      <div class="gate" data-gate="O" hidden></div>
       <form class="form" id="formO" novalidate>
+        <div class="editbar" hidden><span>Edytujesz swoje ogłoszenie.</span><button class="lnk" type="button" data-cancel="O">Anuluj edycję</button></div>
         <div class="sum" hidden></div>
-        <fieldset class="step"><legend><i>1</i>O tobie</legend>
-          <div class="row3">
-            <div class="field"><label class="lb" for="o_name">Imię <span class="req">*</span></label><input type="text" id="o_name" required maxlength="30" autocomplete="given-name" data-msg="Wpisz swoje imię."><div class="hint">Pokażemy tylko imię i pierwszą literę nazwiska.</div><small class="msg"></small></div>
-            <div class="field"><label class="lb" for="o_sur">Nazwisko <span class="req">*</span></label><input type="text" id="o_sur" required maxlength="40" autocomplete="family-name" data-msg="Wpisz nazwisko."><small class="msg"></small></div>
-            <div class="field"><label class="lb" for="o_age">Wiek <span class="req">*</span></label><select id="o_age" required data-age data-msg="Wybierz swój wiek."><option value="">Wybierz</option><option>15</option><option>16</option><option>17</option><option>18</option></select><small class="msg"></small></div>
-          </div>
+        <fieldset class="step"><legend><i>1</i>Gdzie</legend>
           <div class="row2">
             <div class="field"><label class="lb" for="o_city">Miasto <span class="req">*</span></label><select id="o_city" required data-cities data-msg="Wybierz miasto."></select><small class="msg"></small></div>
-            <div class="field"><label class="lb" for="o_dist">Dzielnica lub okolica</label><input type="text" id="o_dist" placeholder="np. Krowodrza"></div>
+            <div class="field"><label class="lb" for="o_dist">Dzielnica lub okolica</label><input type="text" id="o_dist" maxlength="60" placeholder="np. Sośnica"></div>
           </div>
-          <div class="field"><label class="lb" for="o_mail">Twój e-mail <span class="req">*</span></label><input type="email" id="o_mail" required autocomplete="email" data-msg="Wpisz poprawny adres e-mail."><div class="hint">Nie pokazujemy go publicznie. Na niego przyjdą propozycje.</div><small class="msg"></small></div>
+          <div class="hint">Imię, wiek i dane kontaktowe bierzemy z twojego konta. Publicznie pokazujemy tylko imię, pierwszą literę nazwiska i wiek.</div>
         </fieldset>
         <fieldset class="step"><legend><i>2</i>W czym pomożesz</legend>
           <div class="field" data-min="1" data-msg="Zaznacz przynajmniej jedną kategorię."><span class="lb">Kategorie <span class="req">*</span></span><div class="chips" data-catchips="o_cat"></div><small class="msg"></small></div>
@@ -330,26 +354,14 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
           </div>
           <div class="field"><label class="lb" for="o_unit">Stawka za</label><select id="o_unit"><option>godzinę</option><option>wizytę</option><option>całe zadanie</option></select></div>
         </fieldset>
-        <fieldset class="step"><legend><i>4</i>Zgody</legend>
-          <div class="guard" data-guard hidden>
-            <b>Masz mniej niż 18 lat, więc potrzebujemy danych rodzica lub opiekuna.</b>
-            <div class="row2">
-              <div class="field"><label class="lb" for="o_gname">Imię i nazwisko opiekuna <span class="req">*</span></label><input type="text" id="o_gname" required data-msg="Wpisz imię i nazwisko opiekuna."><small class="msg"></small></div>
-              <div class="field"><label class="lb" for="o_gmail">E-mail opiekuna <span class="req">*</span></label><input type="email" id="o_gmail" required data-msg="Wpisz e-mail opiekuna."><small class="msg"></small></div>
-            </div>
-            <div class="field"><label class="check"><input type="checkbox" id="o_gok" required data-msg="Potrzebna jest zgoda opiekuna."><span>Mój rodzic lub opiekun wie o ogłoszeniu i się zgadza. Wyślemy mu e-mail z prośbą o potwierdzenie. <span class="req">*</span></span></label><small class="msg"></small></div>
-          </div>
-          <div class="field"><label class="check"><input type="checkbox" id="o_rules" required data-msg="Zaakceptuj regulamin."><span>Akceptuję <a href="#regulamin">regulamin</a> serwisu. <span class="req">*</span></span></label><small class="msg"></small></div>
-          <div class="field"><label class="check"><input type="checkbox" id="o_rodo" required data-msg="Ta zgoda jest wymagana."><span>Zgadzam się na przetwarzanie moich danych w celu publikacji ogłoszenia. <span class="req">*</span></span></label><small class="msg"></small></div>
-        </fieldset>
         <div class="actions"><button class="btn" type="submit">Opublikuj ofertę</button><span class="small mut">Ogłoszenie pojawi się na liście od razu albo po krótkim sprawdzeniu.</span></div>
       </form>
       <div class="done" id="doneO" hidden>
         <h2 data-pub>Twoja oferta jest na tablicy!</h2>
         <h2 data-mod hidden>Dziękujemy! Oferta czeka na sprawdzenie</h2>
         <p data-mod hidden>Zanim pojawi się na liście, rzuci na nią okiem nasz moderator. Zwykle trwa to krótko.</p>
-        <p data-pub>Pojawiła się na liście młodych pomocników. <span data-gnote>Dane opiekuna zapisaliśmy razem z ogłoszeniem.</span></p>
-        <div class="actions"><a class="btn" href="#dorosli" data-pub>Zobacz ją na liście</a><button class="btn ghost" type="button" data-again="O">Dodaj kolejną</button></div>
+        <p data-pub>Pojawiła się na liście młodych pomocników.</p>
+        <div class="actions"><a class="btn" href="#dorosli" data-pub>Zobacz ją na liście</a><a class="btn ghost" href="#konto">Moje ogłoszenia</a><button class="btn ghost" type="button" data-again="O">Dodaj kolejną</button></div>
       </div>
     </div>
   </div>
@@ -390,7 +402,9 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
   <div class="band" data-sub="dorosli-dodaj">
     <div class="wrap">
       <div class="intro"><h2>Dodaj zlecenie</h2><p class="mut">Opisz drobne zadanie, z którym potrzebujesz pomocy. Młodzi w odpowiednim wieku zobaczą je i będą mogli się zgłosić. Pola z gwiazdką są wymagane.</p></div>
+      <div class="gate" data-gate="Z" hidden></div>
       <form class="form" id="formZ" novalidate>
+        <div class="editbar" hidden><span>Edytujesz swoje zlecenie.</span><button class="lnk" type="button" data-cancel="Z">Anuluj edycję</button></div>
         <div class="sum" hidden></div>
         <fieldset class="step"><legend><i>1</i>Co trzeba zrobić</legend>
           <div class="field"><label class="lb" for="z_title">Tytuł zlecenia <span class="req">*</span></label><input type="text" id="z_title" required maxlength="70" placeholder="np. Wyprowadzanie psa po południu" data-msg="Dodaj krótki tytuł."><small class="msg"></small></div>
@@ -420,15 +434,9 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
             <label class="chip"><input type="radio" name="z_min" value="18"><span>tylko 18 lat</span></label>
           </div><div class="hint">Np. korepetycje częściej dla starszych, spacer z psem już od 15 lat.</div></div>
         </fieldset>
-        <fieldset class="step"><legend><i>4</i>Kontakt i zgody</legend>
-          <div class="row3">
-            <div class="field"><label class="lb" for="z_name">Imię <span class="req">*</span></label><input type="text" id="z_name" required autocomplete="given-name" data-msg="Wpisz imię."><small class="msg"></small></div>
-            <div class="field"><label class="lb" for="z_mail">E-mail <span class="req">*</span></label><input type="email" id="z_mail" required autocomplete="email" data-msg="Wpisz poprawny e-mail."><small class="msg"></small></div>
-            <div class="field"><label class="lb" for="z_tel">Telefon</label><input type="tel" id="z_tel" autocomplete="tel"><div class="hint">Niewidoczny publicznie.</div></div>
-          </div>
-          <div class="field"><label class="check"><input type="checkbox" id="z_adult" required data-msg="Zlecenia mogą dodawać tylko osoby pełnoletnie."><span>Jestem osobą pełnoletnią. <span class="req">*</span></span></label><small class="msg"></small></div>
+        <fieldset class="step"><legend><i>4</i>Bezpieczeństwo</legend>
           <div class="field"><label class="check"><input type="checkbox" id="z_safe" required data-msg="Potwierdź, że zadanie jest bezpieczne."><span>Zadanie jest lekkie, krótkie i bezpieczne dla nastolatka, odbywa się w ciągu dnia. <span class="req">*</span></span></label><small class="msg"></small></div>
-          <div class="field"><label class="check"><input type="checkbox" id="z_rules" required data-msg="Zaakceptuj regulamin."><span>Akceptuję <a href="#regulamin">regulamin</a> i zgadzam się na przetwarzanie danych w celu publikacji. <span class="req">*</span></span></label><small class="msg"></small></div>
+          <div class="hint">Imię i dane kontaktowe bierzemy z twojego konta. Publicznie pokazujemy tylko imię.</div>
         </fieldset>
         <div class="actions"><button class="btn" type="submit">Opublikuj zlecenie</button><span class="small mut">Zlecenie pojawi się na liście od razu albo po krótkim sprawdzeniu.</span></div>
       </form>
@@ -437,7 +445,7 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
         <h2 data-mod hidden>Dziękujemy! Zlecenie czeka na sprawdzenie</h2>
         <p data-mod hidden>Zanim pojawi się na liście, rzuci na nie okiem nasz moderator. Zwykle trwa to krótko.</p>
         <p data-pub>Młodzi w wybranym wieku już je widzą.</p>
-        <div class="actions"><a class="btn" href="#mlodzi" data-pub>Zobacz je na liście</a><button class="btn ghost" type="button" data-again="Z">Dodaj kolejne</button></div>
+        <div class="actions"><a class="btn" href="#mlodzi" data-pub>Zobacz je na liście</a><a class="btn ghost" href="#konto">Moje ogłoszenia</a><button class="btn ghost" type="button" data-again="Z">Dodaj kolejne</button></div>
       </div>
     </div>
   </div>
@@ -465,6 +473,70 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
   </div></div>
 </section>
 
+<!-- KONTO -->
+<section data-view="konto" hidden>
+  <div class="band phead" style="padding-bottom:clamp(28px,4vw,60px)"><div class="wrap"><h1 id="kontoH">Zaloguj się</h1><p id="kontoP">Przeglądać ogłoszenia możesz bez konta. Żeby dodać ogłoszenie albo się zgłosić, potrzebujesz konta.</p></div></div>
+  <div class="band"><div class="wrap">
+    <div class="auth" id="authBox">
+      <form class="form" id="formL" novalidate data-auth>
+        <div class="info" id="lInfo" hidden></div>
+        <div class="sum" hidden></div>
+        <fieldset class="step"><legend>Zaloguj się</legend>
+          <div class="field"><label class="lb" for="l_mail">E-mail</label><input type="email" id="l_mail" required autocomplete="email" data-msg="Wpisz e-mail."><small class="msg"></small></div>
+          <div class="field"><label class="lb" for="l_pass">Hasło</label><input type="password" id="l_pass" required autocomplete="current-password" data-msg="Wpisz hasło."><small class="msg"></small></div>
+          <div class="actions"><button class="btn" type="submit">Zaloguj się</button></div>
+        </fieldset>
+        <p class="swap">Nie masz konta? <button class="lnk" type="button" data-mode="rej">Zarejestruj się</button></p>
+      </form>
+      <form class="form" id="formR" novalidate hidden>
+        <div class="sum" hidden></div>
+        <fieldset class="step"><legend id="rLeg">Załóż konto</legend>
+          <div class="field"><span class="lb">Kim jesteś? <span class="req">*</span></span><div class="chips">
+            <label class="chip"><input type="radio" name="r_rola" value="mlody" checked><span>Mam 15–18 lat, chcę dorobić</span></label>
+            <label class="chip"><input type="radio" name="r_rola" value="dorosly"><span>Jestem dorosły, szukam pomocy</span></label>
+          </div><div class="hint">Tego nie da się później zmienić.</div></div>
+          <div class="row2" data-auth>
+            <div class="field"><label class="lb" for="r_mail">E-mail <span class="req">*</span></label><input type="email" id="r_mail" required autocomplete="email" data-msg="Wpisz poprawny e-mail."><small class="msg"></small></div>
+            <div class="field"><label class="lb" for="r_pass">Hasło <span class="req">*</span></label><input type="password" id="r_pass" required minlength="6" autocomplete="new-password" data-msg="Hasło musi mieć co najmniej 6 znaków."><small class="msg"></small></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label class="lb" for="r_name">Imię <span class="req">*</span></label><input type="text" id="r_name" required maxlength="30" autocomplete="given-name" data-msg="Wpisz imię."><small class="msg"></small></div>
+            <div class="field"><label class="lb" for="r_sur">Nazwisko <span class="req">*</span></label><input type="text" id="r_sur" required maxlength="40" autocomplete="family-name" data-msg="Wpisz nazwisko."><small class="msg"></small></div>
+          </div>
+          <div data-only="mlody" style="display:grid;gap:16px">
+            <div class="field"><label class="lb" for="r_age">Wiek <span class="req">*</span></label><select id="r_age" required data-age data-msg="Wybierz swój wiek."><option value="">Wybierz</option><option>15</option><option>16</option><option>17</option><option>18</option></select><small class="msg"></small></div>
+            <div class="guard" data-guard hidden>
+              <b>Masz mniej niż 18 lat, więc potrzebujemy danych rodzica lub opiekuna.</b>
+              <div class="row2">
+                <div class="field"><label class="lb" for="r_gname">Imię i nazwisko opiekuna <span class="req">*</span></label><input type="text" id="r_gname" required maxlength="80" data-msg="Wpisz imię i nazwisko opiekuna."><small class="msg"></small></div>
+                <div class="field"><label class="lb" for="r_gmail">E-mail opiekuna <span class="req">*</span></label><input type="email" id="r_gmail" required data-msg="Wpisz e-mail opiekuna."><small class="msg"></small></div>
+              </div>
+              <div class="field"><label class="check"><input type="checkbox" id="r_gok" required data-msg="Potrzebna jest zgoda opiekuna."><span>Mój rodzic lub opiekun wie o koncie i się zgadza. <span class="req">*</span></span></label><small class="msg"></small></div>
+              <div class="hint">Na razie wystarczy ta deklaracja. Potwierdzanie zgody przez opiekuna dodamy wkrótce.</div>
+            </div>
+          </div>
+          <div data-only="dorosly" style="display:grid;gap:16px" hidden>
+            <div class="field"><label class="lb" for="r_tel">Telefon</label><input type="tel" id="r_tel" maxlength="30" autocomplete="tel"><div class="hint">Niewidoczny publicznie.</div></div>
+            <div class="field"><label class="check"><input type="checkbox" id="r_adult" required data-msg="Konto dorosłego mogą założyć tylko osoby pełnoletnie."><span>Jestem osobą pełnoletnią. <span class="req">*</span></span></label><small class="msg"></small></div>
+          </div>
+          <div class="field"><label class="check"><input type="checkbox" id="r_rules" required data-msg="Zaakceptuj regulamin."><span>Akceptuję <a href="#regulamin">regulamin</a> serwisu. <span class="req">*</span></span></label><small class="msg"></small></div>
+          <div class="field"><label class="check"><input type="checkbox" id="r_rodo" required data-msg="Ta zgoda jest wymagana."><span>Zgadzam się na przetwarzanie moich danych w celu korzystania z serwisu. <span class="req">*</span></span></label><small class="msg"></small></div>
+          <div class="actions"><button class="btn" type="submit" id="rBtn">Załóż konto</button></div>
+        </fieldset>
+        <p class="swap" data-auth>Masz już konto? <button class="lnk" type="button" data-mode="log">Zaloguj się</button></p>
+      </form>
+    </div>
+    <div id="accBox" hidden style="display:grid;gap:28px">
+      <div class="prof" id="prof"></div>
+      <div>
+        <div class="res" style="max-width:760px"><h2 style="margin:0">Moje ogłoszenia</h2><a class="btn yel" id="accAdd" href="#mlodzi-dodaj">Dodaj ogłoszenie</a></div>
+        <div class="mine" id="mine"></div>
+      </div>
+      <div class="actions"><button class="btn ghost" type="button" id="logout">Wyloguj się</button><button class="btn ghost danger" type="button" id="delAcc">Usuń konto</button></div>
+    </div>
+  </div></div>
+</section>
+
 <!-- REGULAMIN -->
 <section data-view="regulamin" hidden>
   <div class="band phead" style="padding-bottom:clamp(28px,4vw,60px)"><div class="wrap"><h1>Regulamin</h1><p>Zasady korzystania z serwisu dla młodzieży, rodziców i opiekunów oraz osób dodających zlecenia.</p></div></div>
@@ -488,7 +560,7 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
       <p>Projekt uczniowskiego miniprzedsiębiorstwa realizowany w ramach programu Młodzieżowe miniprzedsiębiorstwo. Działalność prowadzona w ramach działalności szkoły [nazwa szkoły].</p>
     </div>
     <div><b>Serwis</b><a href="#mlodzi">Chcę dorobić</a><a href="#mlodzi-dodaj">Dodaj ofertę</a><a href="#dorosli">Szukam pomocy</a><a href="#dorosli-dodaj">Dodaj zlecenie</a></div>
-    <div><b>Informacje</b><a href="#o-nas">O nas</a><a href="#regulamin">Regulamin</a><a href="https://miniprzedsiebiorstwo.junior.org.pl/pl/o-programie">O programie MM</a></div>
+    <div><b>Informacje</b><a href="#konto">Moje konto</a><a href="#o-nas">O nas</a><a href="#regulamin">Regulamin</a><a href="https://miniprzedsiebiorstwo.junior.org.pl/pl/o-programie">O programie MM</a></div>
   </div>
 </footer>
 
@@ -541,7 +613,7 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
     <div class="done" id="doneD" hidden>
       <h2 id="doneDT"></h2>
       <p id="doneDP"></p>
-      <div class="actions"><button class="btn" type="button" data-close>Zamknij</button></div>
+      <div class="actions"><a class="btn" href="#konto" data-close id="doneDL" hidden>Zaloguj się lub załóż konto</a><button class="btn" type="button" data-close id="doneDX">Zamknij</button></div>
     </div>
   </div>
 </dialog>
@@ -561,10 +633,57 @@ const SO=[];
 const SB_URL='https://nozwjbdsyvmrhpvabqba.supabase.co',SB_KEY='sb_publishable_IAC8NjyA4hmBUAK2Xmfgsw_uQ6FsA8n';
 try{['dorobek-v1','gigsy-v1','gigsy-v2'].forEach(k=>localStorage.removeItem(k))}catch(e){} // stare testowe ogłoszenia z przeglądarki
 async function api(path,opt={}){
-  const r=await fetch(SB_URL+path,{...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})}});
+  const h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};
+  if(opt.auth){const t=await token();if(!t){showAuth();throw new Error('Zaloguj się ponownie.')}h.Authorization='Bearer '+t}
+  const r=await fetch(SB_URL+path,{...opt,headers:h});
   const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
-  if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error_description))||('błąd serwera ('+r.status+')'));
+  if(!r.ok)throw new Error(plErr((j&&(j.message||j.msg||j.error_description))||('błąd serwera ('+r.status+')')));
   return j;
+}
+const rpc=(fn,body={})=>api('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(body),auth:true});
+/* komunikaty logowania po polsku */
+function plErr(m){
+  const t=[[/invalid login credentials/i,'Zły e-mail lub hasło.'],[/already (been )?registered|already exists/i,'Konto z tym e-mailem już istnieje. Zaloguj się.'],
+    [/password should be at least|weak.?password/i,'Hasło jest za słabe. Użyj co najmniej 6 znaków.'],[/signups? not allowed|signup.*disabled/i,'Zakładanie kont jest chwilowo wyłączone.'],
+    [/email.*invalid|invalid.*email|unable to validate email/i,'Ten adres e-mail jest niepoprawny.'],[/email not confirmed/i,'Najpierw potwierdź e-mail: kliknij link, który wysłaliśmy na twoją skrzynkę.'],
+    [/rate limit|too many/i,'Za dużo prób. Spróbuj za kilka minut.'],[/jwt expired|invalid jwt|refresh token/i,'Sesja wygasła. Zaloguj się ponownie.']];
+  for(const[r,p]of t)if(r.test(m))return p;return m;
+}
+
+/* ---------- konta (Supabase Auth) ---------- */
+const SES='gigsy-sesja';
+let ses=null,me=null,refreshing=null;
+try{ses=JSON.parse(localStorage.getItem(SES)||'null')}catch(e){}
+function saveSes(j){ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)*1000),email:(j.user&&j.user.email)||(ses&&ses.email)||''};try{localStorage.setItem(SES,JSON.stringify(ses))}catch(e){}}
+function dropSes(){ses=null;me=null;try{localStorage.removeItem(SES)}catch(e){}}
+async function token(){
+  if(!ses)return null;
+  if(Date.now()<ses.exp-60000)return ses.at;
+  if(!refreshing)refreshing=(async()=>{
+    try{const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:ses.rt})});
+      if(!r.ok)throw 0;saveSes(await r.json())}catch(e){if(e===0)dropSes()} // przy braku internetu nie wylogowujemy
+    finally{refreshing=null}})();
+  await refreshing;return ses&&ses.at;
+}
+function showAuth(){dropSes();accUI()}
+/* powrót z linku w e-mailu (potwierdzenie konta): Supabase dokleja tokeny albo błąd do adresu */
+let linkMsg='';
+{const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('access_token')){saveSes({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600});history.replaceState(null,'',location.pathname+location.search+'#konto')}
+  else if(h.get('error_description')||h.get('error')){linkMsg=/expired|invalid/i.test(h.get('error_code')||h.get('error_description')||'')?'Link wygasł albo był już użyty. Spróbuj się zalogować, a jeśli się nie uda, załóż konto jeszcze raz.':'Nie udało się potwierdzić konta: '+(h.get('error_description')||h.get('error')).replace(/\+/g,' ');history.replaceState(null,'',location.pathname+location.search+'#konto')}}
+/* dane z rejestracji czekają w koncie Supabase do pierwszego logowania; wtedy zakładamy profil */
+async function profilZRejestracji(){
+  const u=await api('/auth/v1/user',{auth:true});if(u&&u.email&&ses){ses.email=u.email;saveSes({access_token:ses.at,refresh_token:ses.rt,expires_in:Math.max(60,(ses.exp-Date.now())/1000),user:{email:u.email}})}
+  const p=u&&u.user_metadata&&u.user_metadata.profil;if(!p)return null;
+  const r=await rpc('zapisz_profil',{p});
+  api('/auth/v1/user',{method:'PUT',auth:true,body:JSON.stringify({data:{profil:null}})}).catch(()=>{}); // sprzątamy kopię danych
+  return r;
+}
+async function loadMe(){
+  if(!ses){me=null;accUI();return}
+  try{me=await rpc('moj_profil');if(!me&&ses)me=await profilZRejestracji()}catch(e){console.warn('gigsy:',e)}
+  accUI();
+  if(me&&view==='konto')loadMine();
 }
 let S={z:[],o:[]},state='load';
 async function load(){
@@ -585,7 +704,7 @@ const allZ=()=>[...S.z,...SZ],allO=()=>[...S.o,...SO];
 async function send(f,p){
   const b=f.querySelector('[type=submit]'),lbl=b.textContent,sum=f.querySelector('.sum');
   b.disabled=true;b.textContent='Wysyłam…';
-  try{const r=await api('/rest/v1/rpc/dodaj_ogloszenie',{method:'POST',body:JSON.stringify({p})});if(r&&r.status==='ok')load();return r||{}}
+  try{const r=await rpc('dodaj_ogloszenie',{p});load();return r||{}}
   catch(e){sum.hidden=false;sum.textContent='Nie udało się dodać ogłoszenia: '+e.message;sum.scrollIntoView({block:'center',behavior:'smooth'});return null}
   finally{b.disabled=false;b.textContent=lbl}
 }
@@ -635,14 +754,17 @@ $('#zreset').addEventListener('click',()=>{$('#zq').value='';$('#zcat').value=''
 $('#oreset').addEventListener('click',()=>{$('#oq').value='';$('#ocat').value='';$('#ocity').value='';$('#osort').value='new';$$('input[name=oage]').forEach(i=>i.checked=true);renderO()});
 
 /* routing */
-const VIEWS=['start','mlodzi','mlodzi-dodaj','dorosli','dorosli-dodaj','o-nas','regulamin'];
+const VIEWS=['start','mlodzi','mlodzi-dodaj','dorosli','dorosli-dodaj','o-nas','regulamin','konto'];
+let view='start',back='';
 function route(){
   const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'start';
+  if(v==='konto'&&view!=='konto')back=view;view=v;
   if(h==='moderacja'){location.replace('admin.html');return} // ukryte wejście do panelu moderacji
   $$('[data-view]').forEach(s=>s.hidden=!s.dataset.view.split(' ').includes(v));
   $$('[data-sub]').forEach(s=>s.hidden=s.dataset.sub!==v);
   $$('[data-tab]').forEach(a=>a.classList.toggle('on',a.dataset.tab===v));
   $$('[data-nav]').forEach(a=>a.classList.toggle('on',v.startsWith(a.dataset.nav)));
+  if(v==='konto'&&me)loadMine();
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
@@ -650,7 +772,7 @@ addEventListener('hashchange',route);
 /* forms */
 function guardSync(f){
   const a=f.querySelector('[data-age]'),g=f.querySelector('[data-guard]');if(!a||!g)return;
-  const need=a.value!==''&&+a.value<18;g.hidden=!need;
+  const need=!a.disabled&&a.value!==''&&+a.value<18;g.hidden=!need;
   $$('input',g).forEach(i=>i.disabled=!need);
 }
 function validate(f){
@@ -674,26 +796,136 @@ $$('form').forEach(f=>{
 const val=id=>$('#'+id).value.trim();
 const checked=n=>$$(`input[name=${n}]:checked`).map(i=>i.value);
 
+const edit={O:null,Z:null};
+function endEdit(k){edit[k]=null;const f=$('#form'+k);f.querySelector('.editbar').hidden=true;f.querySelector('[type=submit]').textContent=k==='O'?'Opublikuj ofertę':'Opublikuj zlecenie'}
 $('#formO').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;if(!validate(f))return;
-  const age=+val('o_age'),minor=age<18;
-  const r=await send(f,{rodzaj:'oferta',imie:val('o_name'),nazwisko:val('o_sur'),wiek:age,miasto:val('o_city'),dzielnica:val('o_dist'),email:val('o_mail'),
-    kategorie:checked('o_cat'),tytul:val('o_title'),opis:val('o_desc'),dni:DAYS.filter(d=>checked('o_day').includes(d)),godziny:val('o_hours'),stawka:+val('o_rate'),stawka_za:val('o_unit'),
-    opiekun_imie:minor?val('o_gname'):'',opiekun_email:minor?val('o_gmail'):'',zgoda_opiekuna:minor&&$('#o_gok').checked,zgody:$('#o_rules').checked&&$('#o_rodo').checked});
+  const r=await send(f,{id:edit.O||undefined,rodzaj:'oferta',miasto:val('o_city'),dzielnica:val('o_dist'),
+    kategorie:checked('o_cat'),tytul:val('o_title'),opis:val('o_desc'),dni:DAYS.filter(d=>checked('o_day').includes(d)),godziny:val('o_hours'),stawka:+val('o_rate'),stawka_za:val('o_unit')});
   if(!r)return;
-  doneMsg('O',r.status==='ok');$('[data-gnote]').hidden=!minor;
-  f.hidden=true;$('#doneO').hidden=false;f.reset();guardSync(f);window.scrollTo(0,0);
+  doneMsg('O',r.status==='ok');endEdit('O');
+  f.hidden=true;$('#doneO').hidden=false;f.reset();window.scrollTo(0,0);
 });
 $('#formZ').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;if(!validate(f))return;
-  const r=await send(f,{rodzaj:'zlecenie',tytul:val('z_title'),kategoria:val('z_cat'),opis:val('z_desc'),miasto:val('z_city'),dzielnica:val('z_dist'),czestotliwosc:checked('z_freq')[0],
-    termin:val('z_when'),czas:val('z_len'),kwota:+val('z_pay'),kwota_za:val('z_unit'),min_wiek:+checked('z_min')[0],imie:val('z_name'),email:val('z_mail'),telefon:val('z_tel'),
-    pelnoletni:$('#z_adult').checked,bezpieczne:$('#z_safe').checked,zgody:$('#z_rules').checked});
+  const r=await send(f,{id:edit.Z||undefined,rodzaj:'zlecenie',tytul:val('z_title'),kategoria:val('z_cat'),opis:val('z_desc'),miasto:val('z_city'),dzielnica:val('z_dist'),czestotliwosc:checked('z_freq')[0],
+    termin:val('z_when'),czas:val('z_len'),kwota:+val('z_pay'),kwota_za:val('z_unit'),min_wiek:+checked('z_min')[0],bezpieczne:$('#z_safe').checked});
   if(!r)return;
-  doneMsg('Z',r.status==='ok');
+  doneMsg('Z',r.status==='ok');endEdit('Z');
   f.hidden=true;$('#doneZ').hidden=false;f.reset();window.scrollTo(0,0);
 });
+$$('[data-cancel]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.cancel;endEdit(k);$('#form'+k).reset();location.hash='konto'}));
 $$('[data-again]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.again;$('#done'+k).hidden=true;$('#form'+k).hidden=false;$('#form'+k+' .sum').hidden=true}));
+
+/* ---------- konto: widoki ---------- */
+const ROLA={mlody:'Młodzież (15–18 lat)',dorosly:'Osoba dorosła'};
+const ZGODA={nie_dotyczy:'nie dotyczy (18 lat)',zadeklarowana:'zadeklarowana, czeka na potwierdzenie (wkrótce)',potwierdzona:'potwierdzona'};
+const STATUS={ok:['ok','Widoczne'],mod:['mod','Czeka na sprawdzenie'],rej:['rej','Odrzucone przez moderatora'],koniec:['koniec','Zakończone']};
+function gate(k){
+  const g=$(`[data-gate="${k}"]`),f=$('#form'+k),d=$('#done'+k),need=k==='O'?'mlody':'dorosly';
+  let msg='';
+  if(!ses)msg=`<h3>Najpierw zaloguj się</h3><p class="mut">Przeglądać ogłoszenia możesz bez konta, ale żeby dodać ${k==='O'?'ofertę':'zlecenie'}, potrzebujesz konta. Zajmie to minutę.</p><div class="actions"><a class="btn" href="#konto">Zaloguj się lub załóż konto</a></div>`;
+  else if(!me)msg=`<h3>Uzupełnij profil</h3><p class="mut">Brakuje kilku informacji o tobie.</p><div class="actions"><a class="btn" href="#konto">Uzupełnij profil</a></div>`;
+  else if(me.rola!==need)msg=k==='O'?`<h3>Oferty dodaje młodzież</h3><p class="mut">Masz konto osoby dorosłej, więc możesz dodać zlecenie, na które zgłoszą się młodzi.</p><div class="actions"><a class="btn" href="#dorosli-dodaj">Dodaj zlecenie</a></div>`
+    :`<h3>Zlecenia dodają dorośli</h3><p class="mut">Masz konto „Chcę dorobić”, więc możesz dodać ofertę pomocy.</p><div class="actions"><a class="btn" href="#mlodzi-dodaj">Dodaj ofertę</a></div>`;
+  g.innerHTML=msg;g.hidden=!msg;
+  if(msg){f.hidden=true;d.hidden=true}else if(d.hidden)f.hidden=false;
+}
+function roleSync(){
+  const f=$('#formR'),rola=checked('r_rola')[0]||'mlody',auth=!ses;
+  $$('[data-only]',f).forEach(b=>{const on=b.dataset.only===rola;b.hidden=!on;$$('input,select',b).forEach(i=>i.disabled=!on)});
+  $$('[data-auth]',f).forEach(b=>{b.hidden=!auth;$$('input',b).forEach(i=>i.disabled=!auth)});
+  $$('input[name=r_rola]',f).forEach(i=>i.disabled=false);
+  guardSync(f);
+}
+function accUI(){
+  $('#navKonto').textContent=ses?'Moje konto':'Zaloguj się';
+  const H=$('#kontoH'),P=$('#kontoP');
+  $('#authBox').hidden=!!me;$('#accBox').hidden=!me;
+  $('#formL').hidden=!!ses||mode!=='log';$('#formR').hidden=!ses&&mode!=='rej';
+  if(!ses&&mode==='rej'){H.textContent='Załóż konto';P.textContent='Zajmie to minutę. Konto jest potrzebne, żeby dodawać ogłoszenia i się zgłaszać.';$('#rBtn').textContent='Załóż konto';$('#rLeg').textContent='Twoje dane'}
+  else if(!ses){H.textContent='Zaloguj się';P.textContent='Przeglądać ogłoszenia możesz bez konta. Żeby dodać ogłoszenie albo się zgłosić, potrzebujesz konta.';$('#rLeg').textContent='Nie mam konta';$('#rBtn').textContent='Załóż konto'}
+  else if(!me){H.textContent='Uzupełnij profil';P.textContent='Jesteś zalogowany jako '+ses.email+'. Brakuje jeszcze kilku informacji.';$('#rLeg').textContent='Twój profil';$('#rBtn').textContent='Zapisz profil'}
+  else{
+    H.textContent='Cześć, '+me.imie+'!';P.textContent='Tu zobaczysz swoje ogłoszenia i dane konta.';
+    $('#prof').innerHTML=`<h3 style="margin:0">Twoje dane</h3><dl>${row('Konto',esc(ROLA[me.rola]))}${row('Imię i nazwisko',esc(me.imie+' '+me.nazwisko))}${me.wiek?row('Wiek',esc(me.wiek)+' lat'):''}${row('E-mail',esc(me.email))}${me.telefon?row('Telefon',esc(me.telefon)):''}${me.rola==='mlody'?row('Opiekun',me.opiekun_imie?esc(me.opiekun_imie+', '+me.opiekun_email):'nie dotyczy')+row('Zgoda opiekuna',esc(ZGODA[me.opiekun_zgoda]||me.opiekun_zgoda)):''}</dl><p class="small mut" style="margin:0">Publicznie widać tylko ${me.rola==='mlody'?'imię, pierwszą literę nazwiska i wiek':'imię'}. Reszta trafia wyłącznie do naszego zespołu.</p>`;
+    $('#accAdd').href=me.rola==='mlody'?'#mlodzi-dodaj':'#dorosli-dodaj';$('#accAdd').textContent=me.rola==='mlody'?'Dodaj ofertę':'Dodaj zlecenie';
+  }
+  roleSync();gate('O');gate('Z');
+}
+let mode='log';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;$$('#formL .sum,#formR .sum,#lInfo').forEach(x=>x.hidden=true);accUI();window.scrollTo(0,0)});
+let mine=[];
+async function loadMine(){
+  const box=$('#mine');box.innerHTML='<div class="empty">Wczytuję…</div>';
+  try{mine=await rpc('moje_ogloszenia')||[]}catch(e){box.innerHTML=`<div class="empty">Nie udało się wczytać: ${esc(e.message)}</div>`;return}
+  box.innerHTML=mine.length?mine.map(m=>{const[c,t]=STATUS[m.status]||['',m.status],d=m.dane||{};
+    return `<div class="mi" data-mid="${esc(m.id)}"><div class="nt"><span class="st ${c}">${t}</span><span class="small mut">${m.rodzaj==='oferta'?'Oferta':'Zlecenie'} · ${ago(Date.parse(m.created_at))}</span></div><h3>${esc(m.tytul)}</h3><div class="small mut">${esc(m.miasto)}${m.dzielnica?', '+esc(m.dzielnica):''} · ${m.rodzaj==='oferta'?esc(d.stawka)+' zł / '+esc(d.stawka_za):esc(d.kwota)+' zł '+esc(d.kwota_za)}</div>
+    ${m.status==='mod'?'<div class="small mut">Pojawi się na liście, gdy sprawdzi je ktoś z zespołu.</div>':m.status==='rej'?'<div class="small mut">Ogłoszenie nie spełnia zasad serwisu. Możesz je poprawić, wtedy wróci do sprawdzenia.</div>':''}
+    <div class="actions"><button class="btn ghost" type="button" data-my="edytuj">Edytuj</button>${['ok','mod'].includes(m.status)?'<button class="btn ghost" type="button" data-my="zakoncz">Zakończ</button>':''}<button class="btn ghost danger" type="button" data-my="usun">Usuń</button></div></div>`}).join('')
+    :`<div class="empty"><b>Nie masz jeszcze ogłoszeń.</b><br>Dodaj pierwsze, a pojawi się tutaj.</div>`;
+}
+function setChecks(name,vals){$$(`input[name=${name}]`).forEach(i=>i.checked=(vals||[]).map(String).includes(i.value))}
+function startEdit(m){
+  const d=m.dane||{},k=m.rodzaj==='oferta'?'O':'Z',f=$('#form'+k);
+  f.reset();edit[k]=m.id;
+  if(k==='O'){$('#o_city').value=m.miasto;$('#o_dist').value=m.dzielnica||'';setChecks('o_cat',d.kategorie);$('#o_title').value=m.tytul;$('#o_desc').value=m.opis;setChecks('o_day',d.dni);$('#o_hours').value=d.godziny||'';$('#o_rate').value=d.stawka;$('#o_unit').value=d.stawka_za}
+  else{$('#z_title').value=m.tytul;$('#z_cat').value=d.kat;$('#z_desc').value=m.opis;$('#z_city').value=m.miasto;$('#z_dist').value=m.dzielnica||'';setChecks('z_freq',[d.czestotliwosc]);$('#z_when').value=d.termin||'';$('#z_len').value=d.czas||'';$('#z_pay').value=d.kwota;$('#z_unit').value=d.kwota_za;setChecks('z_min',[d.min_wiek])}
+  f.querySelector('.editbar').hidden=false;f.querySelector('.sum').hidden=true;f.querySelector('[type=submit]').textContent='Zapisz zmiany';
+  $('#done'+k).hidden=true;f.hidden=false;
+  location.hash=k==='O'?'mlodzi-dodaj':'dorosli-dodaj';
+}
+$('#mine').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-my]');if(!b)return;
+  const m=mine.find(x=>x.id===b.closest('[data-mid]').dataset.mid),a=b.dataset.my;if(!m)return;
+  if(a==='edytuj')return startEdit(m);
+  if(a==='usun'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Na pewno usunąć?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Usuń'}},4000);return}
+  b.disabled=true;
+  try{await rpc('moje_ogloszenie',{p_id:m.id,p_akcja:a});load()}catch(err){alert(err.message)}
+  loadMine();
+});
+async function afterLogin(){
+  await loadMe();
+  if(me&&['mlodzi-dodaj','dorosli-dodaj'].includes(back))location.hash=back;else if(me)loadMine();
+  window.scrollTo(0,0);
+}
+async function busy(f,fn){
+  const b=f.querySelector('[type=submit]'),l=b.textContent,sum=f.querySelector('.sum');b.disabled=true;b.textContent='Chwileczkę…';
+  try{await fn()}catch(e){sum.hidden=false;sum.textContent=e.message;sum.scrollIntoView({block:'center',behavior:'smooth'})}finally{b.disabled=false;b.textContent=l}
+}
+$('#formL').addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(!validate(f))return;
+  busy(f,async()=>{const j=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:val('l_mail'),password:$('#l_pass').value})});saveSes(j);f.reset();await afterLogin()})});
+$('#formR').addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(!validate(f))return;
+  busy(f,async()=>{
+    const rola=checked('r_rola')[0],age=+val('r_age'),minor=rola==='mlody'&&age<18;
+    const prof={rola,imie:val('r_name'),nazwisko:val('r_sur'),wiek:rola==='mlody'?age:null,telefon:rola==='dorosly'?val('r_tel'):'',
+      pelnoletni:rola==='dorosly'&&$('#r_adult').checked,opiekun_imie:minor?val('r_gname'):'',opiekun_email:minor?val('r_gmail'):'',zgoda_opiekuna:minor&&$('#r_gok').checked,
+      zgody:$('#r_rules').checked&&$('#r_rodo').checked};
+    if(!ses){
+      const mail=val('r_mail');
+      const j=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email:mail,password:$('#r_pass').value,data:{profil:prof}})});
+      if(!j||!j.access_token){ // włączone potwierdzanie e-maila
+        f.reset();mode='log';accUI();$('#l_mail').value=mail;
+        const i=$('#lInfo');i.hidden=false;i.textContent=`Prawie gotowe! Wysłaliśmy link na ${mail}. Kliknij go, żeby aktywować konto (sprawdź też spam). Potem możesz się zalogować.`;
+        window.scrollTo(0,0);return;
+      }
+      saveSes(j);
+    }
+    me=await rpc('zapisz_profil',{p:prof});
+    f.reset();await afterLogin();
+  })});
+$$('input[name=r_rola]').forEach(i=>i.addEventListener('change',roleSync));
+$('#logout').addEventListener('click',async()=>{
+  const t=ses&&ses.at;dropSes();accUI();
+  if(t)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t}}).catch(()=>{});
+  endEdit('O');endEdit('Z');location.hash='start';
+});
+$('#delAcc').addEventListener('click',async e=>{
+  const b=e.currentTarget;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Na pewno? Usuniemy też wszystkie twoje ogłoszenia';setTimeout(()=>{delete b.dataset.sure;b.textContent='Usuń konto'},5000);return}
+  b.disabled=true;
+  try{await rpc('usun_konto');dropSes();accUI();load();location.hash='start'}catch(err){alert(err.message)}finally{b.disabled=false;delete b.dataset.sure;b.textContent='Usuń konto'}
+});
 
 /* dialog */
 const dlg=$('#dlg');let cur=null;
@@ -712,13 +944,26 @@ function openDet(k,it){
   d.hidden=false;
   if(!dlg.open)dlg.showModal();dlg.querySelector('.db').scrollTop=0;
 }
+function needAcc(kind){
+  const want=kind==='a'?'mlody':'dorosly';
+  if(me&&me.rola===want)return false;
+  $('#dlgT').textContent=kind==='a'?'Zgłoś się':'Zaproponuj zadanie';$('#dlgS').textContent='';
+  if(!ses||!me)doneDlg('Potrzebne konto',kind==='a'?'Żeby zgłosić się do zlecenia, zaloguj się lub załóż konto „Chcę dorobić”.':'Żeby zaproponować zadanie, zaloguj się lub załóż konto osoby dorosłej.',true);
+  else doneDlg('To nie dla twojego konta',kind==='a'?'Do zleceń zgłaszają się osoby z kontem „Chcę dorobić”.':'Zadania młodym proponują osoby dorosłe.');
+  if(!dlg.open)dlg.showModal();return true;
+}
 function openDlg(kind,item){
+  if(needAcc(kind))return;
   cur=item;
+  if(kind==='a'&&+me.wiek<+item.min){$('#dlgT').textContent='Zgłoś się: '+item.title;$('#dlgS').textContent='';doneDlg('To zlecenie jest dla starszych',`Zlecenie jest dla osób ${+item.min===18?'w wieku 18 lat':'od '+item.min+' lat'}. Poszukaj innego, na pewno coś się znajdzie!`);if(!dlg.open)dlg.showModal();return}
   ['#formA','#formC'].forEach(s=>{const f=$(s);f.hidden=true;f.reset();f.querySelector('.sum').hidden=true;$$('.field',f).forEach(x=>{x.classList.remove('err');const m=x.querySelector('.msg');if(m)m.textContent=''});guardSync(f)});
   $('#doneD').hidden=true;$('#det').hidden=true;
   if(kind==='a'){$('#dlgT').textContent='Zgłoś się: '+item.title;$('#dlgS').textContent=`${item.city}, ${item.pay} zł ${item.unit}, ${+item.min===18?'18 lat':'od '+item.min+' lat'}`;$('#formA').hidden=false;
     $$('#a_age option').forEach(o=>o.disabled=o.value!==''&&+o.value<+item.min)}
   else{$('#dlgT').textContent='Zaproponuj zadanie: '+item.name;$('#dlgS').textContent=`${item.title} (${item.age} lat, ${item.city})`;$('#formC').hidden=false}
+  // dane z konta
+  if(kind==='a'){$('#a_name').value=me.imie;$('#a_mail').value=me.email;$('#a_age').value=String(me.wiek);guardSync($('#formA'));if(me.opiekun_email){$('#a_gmail').value=me.opiekun_email;$('#a_gok').checked=true}}
+  else{$('#c_name').value=me.imie;$('#c_mail').value=me.email}
   if(!dlg.open)dlg.showModal();dlg.querySelector('.db').scrollTop=0;
 }
 document.addEventListener('click',e=>{
@@ -729,14 +974,15 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]'))dlg.close();
 });
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-function doneDlg(t,p){$('#det').hidden=true;$('#formA').hidden=true;$('#formC').hidden=true;$('#doneDT').textContent=t;$('#doneDP').textContent=p;$('#doneD').hidden=false;dlg.querySelector('.db').scrollTop=0}
+function doneDlg(t,p,login){$('#doneDL').hidden=!login;$('#doneDX').hidden=!!login;$('#det').hidden=true;$('#formA').hidden=true;$('#formC').hidden=true;$('#doneDT').textContent=t;$('#doneDP').textContent=p;$('#doneD').hidden=false;dlg.querySelector('.db').scrollTop=0}
 $('#formA').addEventListener('submit',e=>{e.preventDefault();if(!validate(e.target))return;
   const minor=+val('a_age')<18;
   doneDlg('Zgłoszenie gotowe!',`W serwisie zgłoszenie trafiłoby do: ${cur.who}${minor?', a kopia do twojego opiekuna':''}. To wersja pokazowa, więc wiadomość nie została nigdzie wysłana.`)});
 $('#formC').addEventListener('submit',e=>{e.preventDefault();if(!validate(e.target))return;
   doneDlg('Propozycja gotowa!',`W serwisie propozycja trafiłaby do: ${cur.name}${cur.age<18?', z kopią do opiekuna':''}. To wersja pokazowa, więc wiadomość nie została nigdzie wysłana.`)});
 
-all();route();load();
+all();route();accUI();load();loadMe();
+if(linkMsg){const i=$('#lInfo');i.hidden=false;i.textContent=linkMsg}
 }
 </script>
 </body>

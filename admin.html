@@ -162,7 +162,7 @@ $('#out').addEventListener('click',()=>logout());
 let items=[],words=[],tab='mod',clr=false,busy=false;
 const one=v=>Array.isArray(v)?v[0]:v;
 function map(r){
-  const d=r.dane||{},k=r.rodzaj==='zlecenie'?'z':'o',c=one(r.ogloszenia_kontakt)||{};
+  const d=r.dane||{},k=r.rodzaj==='zlecenie'?'z':'o',c=one(r.kontakt||r.ogloszenia_kontakt)||{};
   const x={id:r.id,title:r.tytul,desc:r.opis,city:r.miasto,dist:r.dzielnica,t:Date.parse(r.created_at),status:r.status,flags:r.powody||[],
     mod:r.mod_kto?{by:r.mod_kto,at:Date.parse(r.mod_kiedy)}:null,kontakt:c};
   if(k==='z')Object.assign(x,{cat:d.kat,pay:d.kwota,unit:d.kwota_za,when:d.termin,len:d.czas,freq:d.czestotliwosc,min:d.min_wiek,who:d.kto});
@@ -172,9 +172,8 @@ function map(r){
 async function load(){
   if(busy)return;busy=true;
   try{
-    await api('/rest/v1/ogloszenia?status=eq.rej&mod_kiedy=lt.'+new Date(Date.now()-30*DAY).toISOString(),{method:'DELETE',headers:{Prefer:'return=minimal'}}).catch(()=>{});
     const [rows,ws]=await Promise.all([
-      api('/rest/v1/ogloszenia?select=*,ogloszenia_kontakt(*)&order=created_at.desc&limit=1000'),
+      api('/rest/v1/rpc/moderacja_lista',{method:'POST',body:'{}'}), // lista z kontaktami; baza przy okazji sprząta odrzucone starsze niż 30 dni
       api('/rest/v1/filtr_slowa?select=id,oryginal,s,tryb,kategoria,dodal,created_at&order=created_at.desc&limit=5000')]);
     items=(rows||[]).map(map);words=ws||[];render();
   }catch(e){$('#list').innerHTML=`<div class="empty"><b>Nie udało się wczytać danych</b>${esc(e.message)}</div>`}

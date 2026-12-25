@@ -47,11 +47,14 @@ Serwis jest przede wszystkim dla osób niepełnoletnich, dlatego bezpieczeństwo
 - Gotowy wygląd strony z naszym logo i identyfikacją: czerń, fiolet, biały tekst.
 - Stronę główną z wyborem ścieżki i najnowszymi ogłoszeniami.
 - Listy zleceń i ofert z wyszukiwarką, filtrami (wiek, kategoria, miasto) i sortowaniem.
-- Formularze dodawania ofert i zleceń. Sprawdzają poprawność danych, a dla osób poniżej 18 lat same dokładają sekcję z danymi opiekuna.
-- Okienka „Zgłoś się” i „Zaproponuj zadanie”. Przy zgłoszeniu nie da się wybrać wieku niższego, niż wymaga zlecenie.
+- Konta użytkowników. Ogłoszenia można przeglądać bez logowania, ale żeby dodać ogłoszenie albo się zgłosić, trzeba mieć konto: „Chcę dorobić” (15–18 lat) albo konto osoby dorosłej. Przy koncie osoby poniżej 18 lat podaje się dane rodzica lub opiekuna.
+- Formularze dodawania ofert i zleceń. Dane osobowe biorą z konta, więc wpisuje się tylko treść ogłoszenia.
+- Zakładkę „Moje konto” z listą własnych ogłoszeń i ich stanem (widoczne, czeka na sprawdzenie, odrzucone, zakończone). Ogłoszenie można poprawić, zakończyć albo usunąć. Można też usunąć całe konto.
+- Automatyczny filtr treści i panel moderacji dla zespołu (szczegóły niżej).
+- Okienka „Zgłoś się” i „Zaproponuj zadanie”. Nie da się zgłosić do zlecenia dla starszych osób.
 - Szkielet podstron „O nas” i „Regulamin” do uzupełnienia.
 
-Obecna wersja jest **pokazowa**. Dodane ogłoszenia zapisują się tylko w przeglądarce osoby, która je dodała, a wiadomości nie są jeszcze nigdzie wysyłane. Nad tą częścią właśnie pracujemy.
+Obecna wersja jest **testowa**. Zgłoszenia i propozycje nie są jeszcze nigdzie wysyłane, a zgoda opiekuna to na razie tylko deklaracja w formularzu (potwierdzanie przez opiekuna dopiero zaplanujemy).
 
 ## Trochę techniki
 
