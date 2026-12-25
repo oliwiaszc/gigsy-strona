@@ -7,9 +7,11 @@
 --   ogloszenia          ogłoszenia (publicznie widać tylko zatwierdzone)
 --   ogloszenia_kontakt  e-maile i dane opiekunów (widzi tylko moderacja)
 --   filtr_slowa         lista słów filtra (moderacja dopisuje w panelu)
---   admini              5 kont zespołu z dostępem do panelu
---   dodaj_ogloszenie()  jedyna droga dodania ogłoszenia: sprawdza dane,
---                       puszcza przez filtr i zapisuje
+--   admini              konta zespołu z dostępem do panelu (dopisujecie ręcznie)
+--   profile             konta użytkowników (młodzież / dorośli)
+--   zgloszenia          zgłoszenia ogłoszeń przez zalogowanych użytkowników
+--   dodaj_ogloszenie()  jedyna droga dodania lub edycji ogłoszenia: sprawdza
+--                       dane, puszcza przez filtr i zapisuje (tylko po zalogowaniu)
 -- =====================================================================
 
 -- ---------- tabele ----------------------------------------------------
@@ -45,6 +47,38 @@ create table if not exists public.ogloszenia_kontakt(
   nazwisko      text,
   opiekun_imie  text,
   opiekun_email text
+);
+
+create table if not exists public.profile(
+  id            uuid primary key references auth.users(id) on delete cascade,
+  rola          text not null check (rola in ('mlody','dorosly')),
+  imie          text not null,
+  nazwisko      text not null,
+  wiek          int,
+  email         text not null,
+  telefon       text,
+  opiekun_imie  text,
+  opiekun_email text,
+  -- MIEJSCE NA PRZYSZŁOŚĆ: dziś tylko deklaracja w formularzu; 'potwierdzona' = opiekun kliknął w link (do zrobienia)
+  opiekun_zgoda text not null default 'nie_dotyczy' check (opiekun_zgoda in ('nie_dotyczy','zadeklarowana','potwierdzona')),
+  created_at    timestamptz not null default now(),
+  constraint wiek_mlodego check (rola <> 'mlody' or wiek between 15 and 18)
+);
+
+alter table public.ogloszenia add column if not exists autor uuid references auth.users(id) on delete cascade;
+create index if not exists ogloszenia_autor_idx on public.ogloszenia(autor);
+alter table public.ogloszenia drop constraint if exists ogloszenia_status_check;
+alter table public.ogloszenia add constraint ogloszenia_status_check check (status in ('ok','mod','rej','koniec'));
+
+-- zgłoszenia ogłoszeń przez użytkowników (widzi je tylko zespół, przez panel)
+create table if not exists public.zgloszenia(
+  id          bigint generated always as identity primary key,
+  ogloszenie  uuid not null references public.ogloszenia(id) on delete cascade,
+  autor       uuid not null references auth.users(id) on delete cascade,
+  powod       text not null,
+  opis        text,
+  created_at  timestamptz not null default now(),
+  unique (ogloszenie, autor)
 );
 
 create table if not exists public.filtr_slowa(
@@ -143,9 +177,10 @@ $$;
 
 -- ---------- FILTR ------------------------------------------------------
 -- zwraca listę powodów; pusta lista = ogłoszenie czyste
+drop function if exists public.filtr_sprawdz(jsonb,text[],text[],int,text,text,text,text);
 create or replace function public.filtr_sprawdz(
   p_pola jsonb, p_imiona text[], p_emaile text[], p_kwota int, p_jednostka text,
-  p_tytul text, p_opis text, p_ip text) returns jsonb
+  p_tytul text, p_opis text, p_ip text, p_bez uuid default null) returns jsonb
 language plpgsql stable set search_path = public as $$
 declare
   f jsonb := '{}';
@@ -245,7 +280,7 @@ begin
 
   -- 6. powtórzenia i limit
   kl := gigsy_klucz(p_tytul, p_opis);
-  if kl <> '' and exists (select 1 from ogloszenia o where o.klucz = kl and o.status <> 'rej') then
+  if kl <> '' and exists (select 1 from ogloszenia o where o.klucz = kl and o.status not in ('rej','koniec') and o.id is distinct from p_bez) then
     f := gigsy_dodaj(f, 'duplikat', 'takie samo ogłoszenie już istnieje'); end if;
   if p_ip is not null then
     ile := (select count(*) from ogloszenia o where o.ip = p_ip and o.created_at > now() - interval '1 hour');
@@ -258,48 +293,177 @@ begin
     from jsonb_each(f) e), '[]'::jsonb);
 end $$;
 
--- ---------- DODAWANIE OGŁOSZENIA (jedyna droga z zewnątrz) --------------
+-- ---------- KONTA UŻYTKOWNIKÓW -----------------------------------------
+create or replace function public.moj_profil() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select to_jsonb(pr) - 'created_at' from profile pr where pr.id = auth.uid()
+$$;
+
+create or replace function public.zapisz_profil(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  uid  uuid := auth.uid();
+  mail text;
+  rol  text := p->>'rola';
+  im   text := btrim(coalesce(p->>'imie', ''));
+  na   text := btrim(coalesce(p->>'nazwisko', ''));
+  wi   int  := case when p->>'wiek' ~ '^\d{2}$' then (p->>'wiek')::int end;
+  te   text := nullif(btrim(coalesce(p->>'telefon', '')), '');
+  oi   text; om text; zg text := 'nie_dotyczy';
+begin
+  if uid is null then raise exception 'Zaloguj się.'; end if;
+  select email into mail from auth.users where id = uid;
+  if rol is null or rol not in ('mlody','dorosly') then raise exception 'Wybierz rodzaj konta.'; end if;
+  if exists (select 1 from profile where id = uid and rola <> rol) then raise exception 'Rodzaju konta nie można zmienić.'; end if;
+  if length(im) not between 1 and 30 then raise exception 'Podaj imię.'; end if;
+  if length(na) not between 1 and 40 then raise exception 'Podaj nazwisko.'; end if;
+  if length(coalesce(te, '')) > 30 then raise exception 'Telefon jest za długi.'; end if;
+  if rol = 'mlody' then
+    if wi is null or wi not between 15 and 18 then raise exception 'Konto „Chcę dorobić” jest dla osób w wieku 15–18 lat.'; end if;
+    if wi < 18 then
+      oi := btrim(coalesce(p->>'opiekun_imie', ''));
+      om := lower(btrim(coalesce(p->>'opiekun_email', '')));
+      if length(oi) not between 3 and 80 then raise exception 'Podaj imię i nazwisko opiekuna.'; end if;
+      if om !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Podaj poprawny e-mail opiekuna.'; end if;
+      if coalesce(p->'zgoda_opiekuna', 'false'::jsonb) <> 'true'::jsonb then raise exception 'Potrzebna jest zgoda opiekuna.'; end if;
+      zg := 'zadeklarowana';
+    end if;
+  else
+    if coalesce(p->'pelnoletni', 'false'::jsonb) <> 'true'::jsonb then raise exception 'Zlecenia mogą dodawać tylko osoby pełnoletnie.'; end if;
+    wi := null;
+  end if;
+  if coalesce(p->'zgody', 'false'::jsonb) <> 'true'::jsonb then raise exception 'Zaakceptuj regulamin i zgodę na przetwarzanie danych.'; end if;
+
+  insert into profile(id, rola, imie, nazwisko, wiek, email, telefon, opiekun_imie, opiekun_email, opiekun_zgoda)
+  values (uid, rol, im, na, wi, mail, te, oi, om, zg)
+  on conflict (id) do update set imie = excluded.imie, nazwisko = excluded.nazwisko, wiek = excluded.wiek,
+    email = excluded.email, telefon = excluded.telefon, opiekun_imie = excluded.opiekun_imie,
+    opiekun_email = excluded.opiekun_email,
+    opiekun_zgoda = case when profile.opiekun_zgoda = 'potwierdzona' and profile.opiekun_email = excluded.opiekun_email
+                         then 'potwierdzona' else excluded.opiekun_zgoda end;
+  return moj_profil();
+end $$;
+
+-- usunięcie konta razem z ogłoszeniami (prawo do usunięcia danych)
+create or replace function public.usun_konto() returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if auth.uid() is null then raise exception 'Zaloguj się.'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+
+-- ---------- MOJE OGŁOSZENIA ---------------------------------------------
+create or replace function public.moje_ogloszenia() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'rodzaj', o.rodzaj, 'tytul', o.tytul, 'opis', o.opis,
+           'miasto', o.miasto, 'dzielnica', o.dzielnica, 'dane', o.dane, 'status', o.status, 'created_at', o.created_at)
+           order by o.created_at desc), '[]'::jsonb)
+  from ogloszenia o where o.autor = auth.uid()
+$$;
+
+create or replace function public.moje_ogloszenie(p_id uuid, p_akcja text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Zaloguj się.'; end if;
+  if not exists (select 1 from ogloszenia where id = p_id and autor = auth.uid()) then raise exception 'Nie znaleziono ogłoszenia.'; end if;
+  if p_akcja = 'zakoncz' then update ogloszenia set status = 'koniec' where id = p_id and status in ('ok','mod');
+  elsif p_akcja = 'usun' then delete from ogloszenia where id = p_id;
+  else raise exception 'Nieznana akcja.'; end if;
+end $$;
+
+-- ---------- ZGŁASZANIE OGŁOSZEŃ PRZEZ UŻYTKOWNIKÓW -----------------------
+-- każde zgłoszenie dopisuje powód "Zgłoszenie użytkownika" (widać go w panelu);
+-- po 2 zgłoszeniach od różnych osób (od ostatniej decyzji zespołu) ogłoszenie
+-- znika z tablicy i wraca do kolejki moderacji; zespół decyduje, czy wraca na stronę
+create or replace function public.zglos_ogloszenie(p_id uuid, p_powod text, p_opis text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  LISTA text[] := array['Nieodpowiednie treści','Podejrzane lub niebezpieczne','Oszustwo lub spam','Inne'];
+  uid uuid := auth.uid();
+  o   ogloszenia;
+  op  text := nullif(btrim(coalesce(p_opis, '')), '');
+  PROG int := 2;   -- ile zgłoszeń zdejmuje ogłoszenie z tablicy
+  ile int;
+begin
+  if uid is null then raise exception 'Zaloguj się, żeby zgłosić ogłoszenie.'; end if;
+  if p_powod is null or not (p_powod = any(LISTA)) then raise exception 'Wybierz powód zgłoszenia.'; end if;
+  if length(coalesce(op, '')) > 300 then raise exception 'Opis może mieć najwyżej 300 znaków.'; end if;
+  select * into o from ogloszenia where id = p_id;
+  if not found or o.status <> 'ok' then raise exception 'To ogłoszenie nie jest już widoczne.'; end if;
+  if o.autor = uid then raise exception 'Nie możesz zgłosić własnego ogłoszenia.'; end if;
+  if exists (select 1 from zgloszenia where ogloszenie = p_id and autor = uid) then
+    return jsonb_build_object('status', case when exists (select 1 from zgloszenia where ogloszenie = p_id and autor = uid
+      and created_at > coalesce(o.mod_kiedy, '-infinity'::timestamptz)) then 'juz' else 'sprawdzone' end);
+  end if;
+  if (select count(*) from zgloszenia where autor = uid and created_at > now() - interval '1 day') >= 10 then
+    raise exception 'Wysłano już dużo zgłoszeń. Spróbuj jutro albo napisz do nas.';
+  end if;
+  insert into zgloszenia(ogloszenie, autor, powod, opis) values (p_id, uid, p_powod, op);
+  select count(*) into ile from zgloszenia where ogloszenie = p_id and created_at > coalesce(o.mod_kiedy, '-infinity'::timestamptz);
+  update ogloszenia set status = case when ile >= PROG then 'mod' else status end,
+    powody = coalesce(powody, '[]'::jsonb) || jsonb_build_array(jsonb_build_object(
+      'cat', 'zgloszenie', 'label', 'Zgłoszenie użytkownika',
+      'hits', jsonb_build_array(p_powod || coalesce(': ' || op, '')
+        || ' (' || coalesce((select imie || ' ' || nazwisko from profile where id = uid), 'konto') || ', '
+        || coalesce(auth.jwt()->>'email', '') || ')')))
+  where id = p_id;
+  return jsonb_build_object('status', 'ok', 'ukryte', ile >= PROG);
+end $$;
+
+-- ---------- DODAWANIE I EDYCJA OGŁOSZENIA (jedyna droga z zewnątrz) -------
 create or replace function public.dodaj_ogloszenie(p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
+#variable_conflict use_variable
 declare
   MIASTA    text[] := array['Gliwice'];   -- dopisując miasto, dopisz je też w index.html (CITIES)
   KATEGORIE text[] := array['zwierzaki','korki','dzieci','dom','zakupy','tech','szkola','wydarzenia'];
   DNI       text[] := array['pon','wt','śr','czw','pt','sob','nd'];
+  uid  uuid := auth.uid();
+  pr   profile;
+  eid  uuid;
   rodz text := p->>'rodzaj';
   tyt  text := btrim(coalesce(p->>'tytul', ''));
   opi  text := btrim(coalesce(p->>'opis', ''));
   mia  text := p->>'miasto';
   dzi  text := nullif(btrim(coalesce(p->>'dzielnica', '')), '');
-  mail text := lower(btrim(coalesce(p->>'email', '')));
-  imie text := btrim(coalesce(p->>'imie', ''));
   hdr jsonb; ipx text; ip_ text;
   dane jsonb; pola jsonb; imiona text[]; emaile text[];
-  kw int; jed text; kat text; cze text; ter text; czas text; minw int; tel text;
-  naz text; wiek int; kats text[]; dni_ text[]; godz text; oimie text; omail text;
-  powody jsonb; st text; nid uuid;
+  kw int; jed text; kat text; cze text; ter text; czas text; minw int;
+  kats text[]; dni_ text[]; godz text;
+  powody jsonb; st text; nid uuid; zg jsonb;
 begin
-  -- limit ogłoszeń z jednego adresu i blokada zalewu
+  if uid is null then raise exception 'Zaloguj się, żeby dodać ogłoszenie.'; end if;
+  select * into pr from profile where id = uid;
+  if not found then raise exception 'Najpierw uzupełnij swój profil w zakładce „Moje konto”.'; end if;
+  if p->>'id' ~ '^[0-9a-f-]{36}$' then
+    eid := (p->>'id')::uuid;
+    if not exists (select 1 from ogloszenia where id = eid and autor = uid) then raise exception 'Nie znaleziono ogłoszenia do edycji.'; end if;
+  end if;
+
+  -- limit ogłoszeń i blokada zalewu
   begin hdr := nullif(current_setting('request.headers', true), '')::jsonb; exception when others then hdr := null; end;
   ipx := coalesce(nullif(btrim(split_part(hdr->>'x-forwarded-for', ',', 1)), ''), hdr->>'cf-connecting-ip');
   ip_ := case when ipx is null then null else md5('gigsy|' || ipx) end;
-  if ip_ is not null and (select count(*) from ogloszenia where ip = ip_ and created_at > now() - interval '1 hour') >= 15 then
-    raise exception 'Za dużo ogłoszeń w krótkim czasie. Spróbuj ponownie za godzinę.';
-  end if;
-  if (select count(*) from ogloszenia where created_at > now() - interval '10 minutes') >= 300 then
-    raise exception 'Serwis jest chwilowo przeciążony. Spróbuj za kilka minut.';
+  if eid is null then
+    if (select count(*) from ogloszenia where (autor = uid or (ip_ is not null and ip = ip_)) and created_at > now() - interval '1 hour') >= 15 then
+      raise exception 'Za dużo ogłoszeń w krótkim czasie. Spróbuj ponownie za godzinę.';
+    end if;
+    if (select count(*) from ogloszenia where created_at > now() - interval '10 minutes') >= 300 then
+      raise exception 'Serwis jest chwilowo przeciążony. Spróbuj za kilka minut.';
+    end if;
   end if;
 
   -- wspólne pola
   if rodz is null or rodz not in ('zlecenie','oferta') then raise exception 'Nieznany rodzaj ogłoszenia.'; end if;
+  if eid is not null and (select rodzaj from ogloszenia where id = eid) <> rodz then raise exception 'Nie można zmienić rodzaju ogłoszenia.'; end if;
   if length(tyt) not between 3 and 70 then raise exception 'Tytuł musi mieć od 3 do 70 znaków.'; end if;
   if length(opi) < 20 or length(opi) > (case rodz when 'zlecenie' then 600 else 500 end) then
     raise exception 'Opis ma złą długość.'; end if;
   if mia is null or not (mia = any(MIASTA)) then raise exception 'Wybierz miasto z listy.'; end if;
   if length(coalesce(dzi, '')) > 60 then raise exception 'Dzielnica jest za długa.'; end if;
-  if mail !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(mail) > 120 then raise exception 'Podaj poprawny e-mail.'; end if;
-  if coalesce(p->'zgody', 'false'::jsonb) <> 'true'::jsonb then raise exception 'Potrzebne są wymagane zgody.'; end if;
 
   if rodz = 'zlecenie' then
+    if pr.rola <> 'dorosly' then raise exception 'Zlecenia dodają osoby dorosłe. Ty możesz dodać ofertę pomocy.'; end if;
     kat  := p->>'kategoria';
     kw   := case when p->>'kwota' ~ '^\d{1,5}$' then (p->>'kwota')::int end;
     jed  := p->>'kwota_za';
@@ -307,7 +471,6 @@ begin
     ter  := btrim(coalesce(p->>'termin', ''));
     czas := nullif(btrim(coalesce(p->>'czas', '')), '');
     minw := case when p->>'min_wiek' ~ '^\d{2}$' then (p->>'min_wiek')::int end;
-    tel  := nullif(btrim(coalesce(p->>'telefon', '')), '');
     if kat is null or not (kat = any(KATEGORIE)) then raise exception 'Wybierz kategorię.'; end if;
     if kw is null or kw not between 5 and 1000 then raise exception 'Kwota musi wynosić od 5 do 1000 zł.'; end if;
     if jed is null or jed not in ('za godz.','za wizytę','za całość') then raise exception 'Wybierz, za co jest kwota.'; end if;
@@ -315,54 +478,62 @@ begin
     if length(ter) not between 1 and 80 then raise exception 'Podaj termin.'; end if;
     if length(coalesce(czas, '')) > 60 then raise exception 'Czas trwania jest za długi.'; end if;
     if minw is null or minw not between 15 and 18 then raise exception 'Wybierz minimalny wiek.'; end if;
-    if length(imie) not between 1 and 40 then raise exception 'Podaj imię.'; end if;
-    if length(coalesce(tel, '')) > 30 then raise exception 'Telefon jest za długi.'; end if;
-    if coalesce(p->'pelnoletni', 'false'::jsonb) <> 'true'::jsonb or coalesce(p->'bezpieczne', 'false'::jsonb) <> 'true'::jsonb then
-      raise exception 'Potwierdź pełnoletność i bezpieczeństwo zadania.'; end if;
+    if coalesce(p->'bezpieczne', 'false'::jsonb) <> 'true'::jsonb then raise exception 'Potwierdź, że zadanie jest bezpieczne.'; end if;
     dane := jsonb_build_object('kat', kat, 'kwota', kw, 'kwota_za', jed, 'termin', ter, 'czas', czas,
-                               'czestotliwosc', cze, 'min_wiek', minw, 'kto', imie);
+                               'czestotliwosc', cze, 'min_wiek', minw, 'kto', pr.imie);
     pola := jsonb_build_object('Tytuł', tyt, 'Opis', opi, 'Termin', ter, 'Ile potrwa', czas, 'Dzielnica', dzi);
-    imiona := array[imie]; emaile := array[mail];
+    imiona := array[pr.imie, pr.nazwisko]; emaile := array[pr.email];
   else
-    naz  := btrim(coalesce(p->>'nazwisko', ''));
-    wiek := case when p->>'wiek' ~ '^\d{2}$' then (p->>'wiek')::int end;
+    if pr.rola <> 'mlody' then raise exception 'Oferty pomocy dodaje młodzież. Ty możesz dodać zlecenie.'; end if;
     kats := array(select jsonb_array_elements_text(case when jsonb_typeof(p->'kategorie') = 'array' then p->'kategorie' else '[]' end));
     dni_ := array(select jsonb_array_elements_text(case when jsonb_typeof(p->'dni') = 'array' then p->'dni' else '[]' end));
     godz := nullif(btrim(coalesce(p->>'godziny', '')), '');
     kw   := case when p->>'stawka' ~ '^\d{1,5}$' then (p->>'stawka')::int end;
     jed  := p->>'stawka_za';
-    if length(imie) not between 1 and 30 then raise exception 'Podaj imię.'; end if;
-    if length(naz) not between 1 and 40 then raise exception 'Podaj nazwisko.'; end if;
-    if wiek is null or wiek not between 15 and 18 then raise exception 'Serwis jest dla osób w wieku 15–18 lat.'; end if;
     if coalesce(array_length(kats, 1), 0) = 0 or not (kats <@ KATEGORIE) then raise exception 'Zaznacz kategorie.'; end if;
     if coalesce(array_length(dni_, 1), 0) = 0 or not (dni_ <@ DNI) then raise exception 'Zaznacz dni.'; end if;
     if length(coalesce(godz, '')) > 60 then raise exception 'Godziny są za długie.'; end if;
     if kw is null or kw not between 5 and 500 then raise exception 'Stawka musi wynosić od 5 do 500 zł.'; end if;
     if jed is null or jed not in ('godzinę','wizytę','całe zadanie') then raise exception 'Wybierz, za co jest stawka.'; end if;
-    if wiek < 18 then
-      oimie := btrim(coalesce(p->>'opiekun_imie', ''));
-      omail := lower(btrim(coalesce(p->>'opiekun_email', '')));
-      if length(oimie) not between 3 and 80 then raise exception 'Podaj imię i nazwisko opiekuna.'; end if;
-      if omail !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Podaj poprawny e-mail opiekuna.'; end if;
-      if coalesce(p->'zgoda_opiekuna', 'false'::jsonb) <> 'true'::jsonb then raise exception 'Potrzebna jest zgoda opiekuna.'; end if;
-    end if;
-    dane := jsonb_build_object('kto', imie || ' ' || upper(left(naz, 1)) || '.', 'wiek', wiek, 'kategorie', to_jsonb(kats),
+    dane := jsonb_build_object('kto', pr.imie || ' ' || upper(left(pr.nazwisko, 1)) || '.', 'wiek', pr.wiek, 'kategorie', to_jsonb(kats),
                                'dni', to_jsonb(dni_), 'godziny', godz, 'stawka', kw, 'stawka_za', jed);
     pola := jsonb_build_object('Tytuł', tyt, 'Opis', opi, 'Godziny', godz, 'Dzielnica', dzi);
-    imiona := array[imie, naz, oimie]; emaile := array_remove(array[mail, omail], null);
+    imiona := array_remove(array[pr.imie, pr.nazwisko, pr.opiekun_imie], null);
+    emaile := array_remove(array[pr.email, pr.opiekun_email], null);
   end if;
 
-  powody := filtr_sprawdz(pola, imiona, emaile, kw, jed, tyt, opi, ip_);
+  powody := filtr_sprawdz(pola, imiona, emaile, kw, jed, tyt, opi, case when eid is null then ip_ end, eid);
   st := case when jsonb_array_length(powody) = 0 then 'ok' else 'mod' end;
+  -- ogłoszenie odrzucone przez zespół po edycji wraca do kolejki, a nie od razu na stronę
+  if eid is not null and st = 'ok' and (select status from ogloszenia where id = eid) = 'rej' then st := 'mod'; end if;
+  -- zgłoszenia użytkowników czekające na decyzję zespołu: edycja ich nie kasuje,
+  -- a ogłoszenie ukryte po zgłoszeniach zostaje ukryte
+  if eid is not null then
+    select coalesce(jsonb_agg(f), '[]'::jsonb) into zg from ogloszenia o, jsonb_array_elements(coalesce(o.powody, '[]'::jsonb)) f
+      where o.id = eid and o.status in ('ok','mod') and f->>'cat' = 'zgloszenie';
+    if jsonb_array_length(zg) > 0 then
+      powody := powody || zg;
+      if (select status from ogloszenia where id = eid) = 'mod' then st := 'mod'; end if;
+    end if;
+  end if;
 
-  insert into ogloszenia(rodzaj, tytul, opis, miasto, dzielnica, dane, status, powody, klucz, ip)
-  values (rodz, tyt, opi, mia, dzi, dane, st, powody, gigsy_klucz(tyt, opi), ip_)
-  returning id into nid;
+  if eid is null then
+    insert into ogloszenia(rodzaj, tytul, opis, miasto, dzielnica, dane, status, powody, klucz, ip, autor)
+    values (rodz, tyt, opi, mia, dzi, dane, st, powody, gigsy_klucz(tyt, opi), ip_, uid)
+    returning id into nid;
+  else
+    update ogloszenia set tytul = tyt, opis = opi, miasto = mia, dzielnica = dzi, dane = dane, status = st,
+      powody = powody, klucz = gigsy_klucz(tyt, opi), mod_kto = null, mod_kiedy = null
+    where id = eid;
+    nid := eid;
+  end if;
   insert into ogloszenia_kontakt(id, email, telefon, nazwisko, opiekun_imie, opiekun_email)
-  values (nid, mail, tel, naz, oimie, omail);
+  values (nid, pr.email, pr.telefon, pr.nazwisko, pr.opiekun_imie, pr.opiekun_email)
+  on conflict (id) do update set email = excluded.email, telefon = excluded.telefon, nazwisko = excluded.nazwisko,
+    opiekun_imie = excluded.opiekun_imie, opiekun_email = excluded.opiekun_email;
 
   -- autor dostaje tylko informację, czy ogłoszenie jest już widoczne (bez powodów, żeby nie dało się obchodzić filtra)
-  return jsonb_build_object('status', st);
+  return jsonb_build_object('status', st, 'id', nid);
 end $$;
 
 -- ---------- moderacja --------------------------------------------------
@@ -376,13 +547,43 @@ create or replace function public.gigsy_decyzja() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if new.status is distinct from old.status then
-    new.mod_kto := coalesce((select nazwa from admini where email = lower(coalesce(auth.jwt()->>'email', ''))), 'system');
+    new.mod_kto := case when new.status = 'koniec' then 'autor'
+                        else coalesce((select nazwa from admini where email = lower(coalesce(auth.jwt()->>'email', ''))), 'system') end;
     new.mod_kiedy := now();
   end if;
   return new;
 end $$;
 drop trigger if exists gigsy_decyzja on public.ogloszenia;
 create trigger gigsy_decyzja before update on public.ogloszenia for each row execute function public.gigsy_decyzja();
+
+-- lista dla panelu moderacji (z danymi kontaktowymi); przy okazji sprząta stare odrzucone
+create or replace function public.moderacja_lista() returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'Brak dostępu.'; end if;
+  delete from ogloszenia where status = 'rej' and mod_kiedy < now() - interval '30 days';
+  return coalesce((select jsonb_agg(to_jsonb(o) - 'ip' - 'klucz' || jsonb_build_object('kontakt', to_jsonb(k) - 'id') order by o.created_at desc)
+    from (select * from ogloszenia where status <> 'koniec' order by created_at desc limit 1000) o
+    left join ogloszenia_kontakt k on k.id = o.id), '[]'::jsonb);
+end $$;
+
+-- decyzja zespołu w sprawie zgłoszonego ogłoszenia:
+--   'zostaw'  zgłoszenie nieuzasadnione: ogłoszenie wraca/zostaje na tablicy, zgłoszenia się zerują
+--   'zdejmij' ogłoszenie trafia do odrzuconych
+create or replace function public.zgloszenie_decyzja(p_id uuid, p_akcja text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'Brak dostępu.'; end if;
+  if p_akcja = 'zostaw' then
+    update ogloszenia set status = 'ok',
+      powody = coalesce((select jsonb_agg(f) from jsonb_array_elements(coalesce(powody, '[]'::jsonb)) f where f->>'cat' <> 'zgloszenie'), '[]'::jsonb),
+      mod_kiedy = now(),
+      mod_kto = coalesce((select nazwa from admini where email = lower(coalesce(auth.jwt()->>'email', ''))), 'system')
+    where id = p_id;
+  elsif p_akcja = 'zdejmij' then
+    update ogloszenia set status = 'rej' where id = p_id;
+  else raise exception 'Nieznana akcja.'; end if;
+end $$;
 
 -- nowe słowo filtra: sama normalizacja i podpis autora
 create or replace function public.gigsy_nowe_slowo() returns trigger
@@ -406,6 +607,8 @@ alter table public.ogloszenia         enable row level security;
 alter table public.ogloszenia_kontakt enable row level security;
 alter table public.filtr_slowa        enable row level security;
 alter table public.admini             enable row level security;
+alter table public.profile            enable row level security;
+alter table public.zgloszenia         enable row level security;
 
 drop policy if exists "widoczne zatwierdzone" on public.ogloszenia;
 drop policy if exists "moderacja zmienia"     on public.ogloszenia;
@@ -421,9 +624,12 @@ create policy "moderacja filtr"       on public.filtr_slowa for all to authentic
 create policy "moderacja admini"      on public.admini for select to authenticated using (public.is_admin());
 
 -- uprawnienia: przeglądarka może tylko czytać zatwierdzone i wołać dodaj_ogloszenie
-revoke all on public.ogloszenia, public.ogloszenia_kontakt, public.filtr_slowa, public.admini from anon, authenticated;
+revoke all on public.ogloszenia, public.ogloszenia_kontakt, public.filtr_slowa, public.admini, public.profile from anon, authenticated;
 grant select (id, rodzaj, tytul, opis, miasto, dzielnica, dane, status, created_at) on public.ogloszenia to anon;
-grant select, delete on public.ogloszenia to authenticated;
+grant select (id, rodzaj, tytul, opis, miasto, dzielnica, dane, status, created_at) on public.ogloszenia to authenticated;
+grant delete on public.ogloszenia to authenticated;
+revoke all on public.profile from anon, authenticated;   -- profil czyta się tylko przez moj_profil()
+revoke all on public.zgloszenia from anon, authenticated; -- zgłoszenia tylko przez zglos_ogloszenie() i panel
 grant update (status) on public.ogloszenia to authenticated;
 grant select on public.ogloszenia_kontakt to authenticated;
 grant select, insert, delete on public.filtr_slowa to authenticated;
@@ -432,21 +638,23 @@ grant usage, select on all sequences in schema public to authenticated;
 
 revoke execute on function public.gigsy_norm(text), public.gigsy_collapse(text), public.gigsy_klucz(text,text),
   public.gigsy_tokeny(text), public.gigsy_trafia(text,text,text), public.gigsy_dodaj(jsonb,text,text),
-  public.gigsy_etykieta(text), public.filtr_sprawdz(jsonb,text[],text[],int,text,text,text,text),
-  public.gigsy_decyzja(), public.gigsy_nowe_slowo(), public.dodaj_ogloszenie(jsonb), public.is_admin()
+  public.gigsy_etykieta(text), public.filtr_sprawdz(jsonb,text[],text[],int,text,text,text,text,uuid),
+  public.gigsy_decyzja(), public.gigsy_nowe_slowo(), public.dodaj_ogloszenie(jsonb), public.is_admin(),
+  public.moj_profil(), public.zapisz_profil(jsonb), public.usun_konto(), public.moje_ogloszenia(),
+  public.moje_ogloszenie(uuid,text), public.moderacja_lista(), public.zglos_ogloszenie(uuid,text,text),
+  public.zgloszenie_decyzja(uuid,text)
   from public, anon, authenticated;
-grant execute on function public.dodaj_ogloszenie(jsonb) to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.dodaj_ogloszenie(jsonb), public.moj_profil(), public.zapisz_profil(jsonb), public.usun_konto(),
+  public.moje_ogloszenia(), public.moje_ogloszenie(uuid,text), public.moderacja_lista(), public.zglos_ogloszenie(uuid,text,text),
+  public.zgloszenie_decyzja(uuid,text) to authenticated;
 
 -- ---------- KONTA ZESPOŁU ----------------------------------------------
--- Te same adresy załóż w Authentication -> Users -> Add user.
-insert into public.admini(email, nazwa) values
-  ('tworca1@example.com', 'tworca1'),
-  ('tworca2@example.com', 'tworca2'),
-  ('tworca3@example.com', 'tworca3'),
-  ('tworca4@example.com', 'tworca4'),
-  ('tworca5@example.com', 'tworca5')
-on conflict (email) do update set nazwa = excluded.nazwa;
+-- Adresów zespołu NIE wpisujemy tutaj (plik jest publiczny na GitHubie).
+-- Dodajecie je w Supabase: Table Editor -> admini -> Insert row (email, nazwa)
+-- oraz Authentication -> Users -> Add user (ten sam email, "Auto Confirm User").
+-- Bezpiecznik: fikcyjne adresy z pierwszej wersji nie mogą mieć dostępu.
+delete from public.admini where email like '%@example.com';
 
 -- ---------- LISTA STARTOWA FILTRA (491 pozycji) ----------
 -- kolejne słowa najwygodniej dopisywać w panelu moderacji
@@ -943,3 +1151,6 @@ insert into public.filtr_slowa(s, tryb, kategoria, oryginal) values
 ('gratisow','wyjatek','wyjatek','gratisow'),
 ('wybuchu','wyjatek','wyjatek','wybuchu')
 on conflict (s, tryb, kategoria) do nothing;
+
+-- odśwież listę tabel i funkcji w API (żeby nowe funkcje działały od razu)
+notify pgrst, 'reload schema';

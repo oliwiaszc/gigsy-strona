@@ -1069,6 +1069,7 @@ $('#formX').addEventListener('submit',async e=>{
   try{
     const r=await rpc('zglos_ogloszenie',{p_id:repId,p_powod:checked('x_pow')[0],p_opis:val('x_opis')});
     if(r&&r.status==='juz')doneDlg('Już to zgłaszałeś','Twoje wcześniejsze zgłoszenie czeka na sprawdzenie. Dziękujemy!');
+    else if(r&&r.status==='sprawdzone')doneDlg('Już to sprawdziliśmy','Zgłaszałeś to ogłoszenie wcześniej i nasz zespół je sprawdził. Jeśli dzieje się coś nowego, napisz do nas.');
     else{doneDlg('Dziękujemy za zgłoszenie!',r&&r.ukryte?'Ogłoszenie zniknęło z tablicy. Ktoś z naszego zespołu sprawdzi je i zdecyduje, czy może wrócić.':'Ktoś z naszego zespołu przyjrzy się temu ogłoszeniu.');if(r&&r.ukryte)load()}
   }catch(err){const sm=f.querySelector('.sum');sm.hidden=false;sm.textContent=err.message}
   finally{b.disabled=false}

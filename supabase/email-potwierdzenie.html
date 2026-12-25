@@ -1,0 +1,24 @@
+<!-- Szablon maila "Confirm signup" do wklejenia w Supabase:
+     Authentication -> Emails -> Templates -> Confirm signup.
+     Temat: Potwierdź konto w gigsy -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000000;padding:32px 12px;font-family:Arial,Helvetica,sans-serif">
+  <tr><td align="center">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#120a1c;border:1px solid #3a2152;border-radius:16px">
+      <tr><td align="center" style="padding:32px 28px 8px">
+        <img src="https://oliwiaszc.github.io/gigsy-strona/logo.png" width="220" alt="gigsy" style="display:block;width:220px;max-width:100%;height:auto;border:0;color:#c77dff;font-size:32px;font-weight:bold">
+      </td></tr>
+      <tr><td style="padding:16px 28px 0;color:#ffffff">
+        <h1 style="margin:0 0 12px;font-size:24px;line-height:1.3;color:#ffffff">Cześć! Potwierdź swoje konto</h1>
+        <p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:#e6dcf0">Ktoś (mamy nadzieję, że ty) założył konto w <b style="color:#e0aaff">gigsy</b>, lokalnej tablicy drobnych zleceń dla młodzieży, na adres <b style="color:#ffffff">{{ .Email }}</b>.</p>
+        <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#e6dcf0">Kliknij przycisk poniżej, żeby aktywować konto i zacząć dodawać ogłoszenia.</p>
+      </td></tr>
+      <tr><td align="center" style="padding:0 28px 28px">
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#9333ea;background-image:linear-gradient(115deg,#a855f7,#7e22ce);color:#ffffff;text-decoration:none;font-size:17px;font-weight:bold;padding:14px 28px;border-radius:12px">Potwierdzam konto</a>
+      </td></tr>
+      <tr><td style="padding:0 28px 28px;color:#a99bbb;font-size:13px;line-height:1.6;border-top:1px solid #3a2152">
+        <p style="margin:18px 0 8px">Jeśli to nie ty zakładałeś konto, po prostu zignoruj tę wiadomość. Bez kliknięcia konto nie zostanie aktywowane.</p>
+        <p style="margin:0">gigsy to projekt uczniowskiego miniprzedsiębiorstwa realizowany w programie Młodzieżowe miniprzedsiębiorstwo.<br>Strona: <a href="https://oliwiaszc.github.io/gigsy-strona/" style="color:#c77dff">oliwiaszc.github.io/gigsy-strona</a></p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>

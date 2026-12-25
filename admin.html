@@ -65,7 +65,13 @@ label{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
 .acts .by{margin-left:auto;font-size:13px;color:var(--mut)}
 .empty{text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:16px;color:var(--mut)}
 .empty b{display:block;color:var(--ink);font-size:18px;font-family:"Unbounded",sans-serif;margin-bottom:4px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stats .zq b{color:#ffd27a}
+.rep{display:grid;gap:8px;background:rgba(255,210,122,.07);border:1px solid rgba(255,210,122,.45);border-radius:12px;padding:10px 12px;font-size:14px}
+.rep .stan{font-weight:800;font-size:15px}
+.rep .stan.on{color:#ffd27a}.rep .stan.off{color:var(--err)}
+.rep ul{margin:0;padding-left:18px}
+.btn.keep{background:transparent;border:2px solid #6fcf8f;color:#a6f0bd;box-shadow:none}
 .kont{font-size:14px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px}
 .kont b{color:var(--soft);font-weight:600}
 .add{display:grid;grid-template-columns:2fr 1.3fr 1.3fr auto;gap:10px;align-items:end;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
@@ -101,6 +107,7 @@ select option{background:#120a1c}
     </div>
     <div class="stats" role="tablist">
       <button class="q" data-tab="mod" role="tab"><b id="nq">0</b><span>do sprawdzenia</span></button>
+      <button class="zq" data-tab="zgl" role="tab"><b id="nz">0</b><span>zgłoszone przez użytkowników</span></button>
       <button data-tab="ok" role="tab"><b id="np">0</b><span>opublikowane</span></button>
       <button data-tab="rej" role="tab"><b id="nr">0</b><span>odrzucone</span></button>
       <button data-tab="filtr" role="tab"><b id="nf">0</b><span>słów w filtrze</span></button>
@@ -190,14 +197,18 @@ const alertBox=m=>{$('#bulk').innerHTML=`<span class="msg">${esc(m)}</span>`};
 const facts=(k,x)=>k==='z'
   ?[['Kwota',x.pay+' zł '+x.unit],['Kiedy',x.when],['Ile potrwa',x.len],['Jak często',x.freq],['Wiek',+x.min===18?'tylko 18':'od '+x.min],['Dodał(a)',x.who]]
   :[['Kto',x.name+', '+x.age+' lat'],['Kategorie',(x.cats||[]).map(c=>CATS[c]||c).join(', ')],['Dni',(x.days||[]).join(', ')],['Godziny',x.hours],['Stawka',x.rate+' zł / '+x.unit]];
+const isRep=x=>(x.status==='ok'||x.status==='mod')&&(x.flags||[]).some(f=>f.cat==='zgloszenie');
+const PROG=2; // tyle zgłoszeń ukrywa ogłoszenie (tak samo jak w baza.sql)
 function card({k,x},i){
+  const rp=isRep(x),zg=(x.flags||[]).filter(f=>f.cat==='zgloszenie').flatMap(f=>f.hits||[]);
+  if(rp)return repCard(k,x,zg);
   const why=(x.flags||[]).map(f=>`<div><b>${esc(f.label)}:</b> ${(f.hits||[]).map(h=>`<span class="hit">${esc(h)}</span>`).join('')}</div>`).join('');
   const s=x.status,c=x.kontakt||{};
   const kont=[c.email&&['E-mail',c.email],c.telefon&&['Telefon',c.telefon],c.nazwisko&&['Nazwisko',c.nazwisko],c.opiekun_imie&&['Opiekun',c.opiekun_imie+(c.opiekun_email?' ('+c.opiekun_email+')':'')]].filter(Boolean);
   const acts=s==='mod'
     ?`<button class="btn" data-do="ok" data-id="${esc(x.id)}">Zatwierdź${i===0?' <kbd>Z</kbd>':''}</button><button class="btn no" data-do="rej" data-id="${esc(x.id)}">Odrzuć${i===0?' <kbd>O</kbd>':''}</button>`
     :s==='ok'?`<button class="btn no" data-do="rej" data-id="${esc(x.id)}">Zdejmij z tablicy</button>`
-    :`<button class="btn ghost" data-do="ok" data-id="${esc(x.id)}">Jednak opublikuj</button>`;
+    :`<button class="btn ghost" data-zg="zostaw" data-id="${esc(x.id)}">Jednak opublikuj</button>`;
   const by=x.mod?`${s==='ok'?'Zatwierdził(a)':'Odrzucił(a)'} ${esc(x.mod.by)}, ${when(x.mod.at)}`:(s==='ok'?'Opublikowane automatycznie':'');
   return `<article class="item${s==='mod'?' q1':''}">
     <div class="meta"><span class="type">${k==='z'?'Zlecenie':'Oferta pomocy'}</span>${k==='z'?`<span>${esc(CATS[x.cat]||x.cat)}</span>`:''}<span>${esc(x.city)}${x.dist?', '+esc(x.dist):''}</span><span>dodane ${when(x.t)}</span></div>
@@ -208,6 +219,34 @@ function card({k,x},i){
     <div class="acts">${acts}${by?`<span class="by">${by}</span>`:''}</div>
   </article>`;
 }
+const head=(k,x)=>`<div class="meta"><span class="type">${k==='z'?'Zlecenie':'Oferta pomocy'}</span>${k==='z'?`<span>${esc(CATS[x.cat]||x.cat)}</span>`:''}<span>${esc(x.city)}${x.dist?', '+esc(x.dist):''}</span><span>dodane ${when(x.t)}</span></div>
+    <h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>
+    <div class="facts">${facts(k,x).filter(f=>f[1]!=null&&f[1]!==''&&!/undefined|null/.test(f[1])).map(f=>`<span><b>${f[0]}:</b> ${esc(f[1])}</span>`).join('')}</div>`;
+function repCard(k,x,zg){
+  const on=x.status==='ok',n=zg.length,c=x.kontakt||{};
+  const inne=(x.flags||[]).filter(f=>f.cat!=='zgloszenie').map(f=>`<div><b>${esc(f.label)}:</b> ${(f.hits||[]).map(h=>`<span class="hit">${esc(h)}</span>`).join('')}</div>`).join('');
+  const kont=[c.email&&['E-mail',c.email],c.telefon&&['Telefon',c.telefon],c.nazwisko&&['Nazwisko',c.nazwisko],c.opiekun_imie&&['Opiekun',c.opiekun_imie+(c.opiekun_email?' ('+c.opiekun_email+')':'')]].filter(Boolean);
+  return `<article class="item">
+    ${head(k,x)}
+    <div class="rep">
+      <div class="stan ${on?'on':'off'}">${on?`Nadal wisi na tablicy · ${n} ${n===1?'zgłoszenie':'zgłoszenia'} (zniknie samo po ${PROG})`:`Ukryte z tablicy · ${n} ${n===1?'zgłoszenie':n<5?'zgłoszenia':'zgłoszeń'}, czeka na Waszą decyzję`}</div>
+      <ul>${zg.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
+    </div>
+    ${inne?`<div class="why">${inne}</div>`:''}
+    ${kont.length?`<div class="kont">Autor ogłoszenia, widoczne tylko dla moderacji: ${kont.map(([a,b])=>`<b>${a}:</b> ${esc(b)}`).join(' · ')}</div>`:''}
+    <div class="acts"><button class="btn no" data-zg="zdejmij" data-id="${esc(x.id)}">Zdejmij z tablicy</button><button class="btn keep" data-zg="zostaw" data-id="${esc(x.id)}">${on?'Zostaw na tablicy':'Przywróć na tablicę'}</button><span class="by">${on?'„Zostaw” = zgłoszenie nieuzasadnione, licznik się zeruje':'„Przywróć” = zgłoszenie nieuzasadnione, licznik się zeruje'}</span></div>
+  </article>`;
+}
+async function zgDecyzja(id,akcja){
+  try{await api('/rest/v1/rpc/zgloszenie_decyzja',{method:'POST',body:JSON.stringify({p_id:id,p_akcja:akcja})})}
+  catch(e){alertBox('Nie udało się zapisać decyzji: '+e.message)}
+  load();
+}
+const HINT={
+  mod:'Ogłoszenia bez zastrzeżeń filtr publikuje sam. Tutaj trafiają tylko te, w których coś wykrył. Skróty klawiszowe dla pierwszego ogłoszenia: <b>Z</b> zatwierdź, <b>O</b> odrzuć. Lista odświeża się co 30 sekund.',
+  zgl:'Ogłoszenia, które zgłosili użytkownicy. Po 1 zgłoszeniu ogłoszenie dalej wisi na tablicy, po 2 znika samo i czeka na Was. <b>Zdejmij z tablicy</b>: ogłoszenie trafia do odrzuconych. <b>Zostaw / Przywróć na tablicę</b>: zgłoszenie było nieuzasadnione, ogłoszenie jest widoczne, a licznik zgłoszeń startuje od zera.',
+  ok:'Ogłoszenia widoczne teraz na stronie.',
+  rej:'Odrzucone ogłoszenia nie są widoczne na stronie i usuwają się same po 30 dniach.'};
 let wq='';
 function renderWords(){
   const list=words.filter(w=>!wq||(w.oryginal||w.s).toLowerCase().includes(wq)||(w.dodal||'').toLowerCase().includes(wq));
@@ -224,13 +263,15 @@ function renderWords(){
     ${list.length>200?`<span class="msg">Pokazuję 200 z ${list.length}. Zawęź wyszukiwanie.</span>`:''}${!list.length?'<div class="empty">Nic nie znaleziono.</div>':''}</div>`;
 }
 function render(){
-  const c={mod:0,ok:0,rej:0};items.forEach(it=>c[it.x.status]++);
-  $('#nq').textContent=c.mod;$('#np').textContent=c.ok;$('#nr').textContent=c.rej;$('#nf').textContent=words.length;
+  const grp=x=>isRep(x)?'zgl':x.status;
+  const c={mod:0,zgl:0,ok:0,rej:0};items.forEach(it=>c[grp(it.x)]++);
+  $('#nq').textContent=c.mod;$('#nz').textContent=c.zgl;$('#np').textContent=c.ok;$('#nr').textContent=c.rej;$('#nf').textContent=words.length;
   $$('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.setAttribute('aria-selected',b.dataset.tab===tab)});
-  $('#ttl').textContent={mod:'Do sprawdzenia',ok:'Opublikowane',rej:'Odrzucone',filtr:'Słowa w filtrze'}[tab];
+  $('#ttl').textContent={mod:'Do sprawdzenia',zgl:'Zgłoszone przez użytkowników',ok:'Opublikowane',rej:'Odrzucone',filtr:'Słowa w filtrze'}[tab];
   $('#hint').hidden=tab==='filtr';
+  $('#hint').innerHTML=HINT[tab]||'';
   if(tab==='filtr'){renderWords();return}
-  const list=items.filter(it=>it.x.status===tab);
+  const list=items.filter(it=>grp(it.x)===tab);
   if(tab==='mod')list.reverse(); // najstarsze najpierw
   let bulk='';
   if(tab==='mod'){
@@ -240,10 +281,11 @@ function render(){
   }
   if(tab==='rej'&&list.length)bulk=`<button class="btn no" id="clr">${clr?'Na pewno? Kliknij jeszcze raz':'Usuń wszystkie odrzucone na zawsze'}</button>`;
   $('#bulk').innerHTML=bulk;
-  $('#list').innerHTML=list.length?list.map(card).join(''):`<div class="empty"><b>${{mod:'Wszystko sprawdzone',ok:'Nic tu jeszcze nie ma',rej:'Brak odrzuconych'}[tab]}</b>${tab==='mod'?'Nowe ogłoszenia, w których filtr coś wykryje, pojawią się tutaj.':''}</div>`;
+  $('#list').innerHTML=list.length?list.map(card).join(''):`<div class="empty"><b>${{mod:'Wszystko sprawdzone',zgl:'Brak zgłoszeń',ok:'Nic tu jeszcze nie ma',rej:'Brak odrzuconych'}[tab]}</b>${tab==='mod'?'Nowe ogłoszenia, w których filtr coś wykryje, pojawią się tutaj.':''}</div>`;
 }
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;clr=false;render();return}
+  const z=e.target.closest('[data-zg]');if(z){z.disabled=true;zgDecyzja(z.dataset.id,z.dataset.zg);return}
   const d=e.target.closest('[data-do]');if(d){d.disabled=true;decide([d.dataset.id],d.dataset.do);return}
   const b=e.target.closest('[data-bulk]');if(b){b.disabled=true;decide(b.dataset.ids.split(','),'rej');return}
   const w=e.target.closest('[data-del]');if(w){w.disabled=true;try{await api('/rest/v1/filtr_slowa?id=eq.'+encodeURIComponent(w.dataset.del),{method:'DELETE',headers:{Prefer:'return=minimal'}});words=words.filter(x=>String(x.id)!==w.dataset.del);render()}catch(err){$('#wm').textContent='Nie udało się usunąć: '+err.message}return}
