@@ -20,6 +20,8 @@ h1{font-size:clamp(28px,4vw,40px)}h3{font-size:20px}
 header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 0}
 .bar img{height:38px;display:block}
+.bar .back{color:var(--acc);font-weight:700;font-size:15px;text-decoration:none}
+.bar .back:hover{text-decoration:underline}
 .bar .who{margin-left:auto;color:var(--mut);font-size:15px}
 .btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:9px 16px;font:800 15px "Manrope",sans-serif;cursor:pointer;background:var(--grad);color:#fff;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(147,51,234,.35)}
 .btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none}
@@ -99,7 +101,7 @@ select option{background:#120a1c}
 </section>
 
 <div id="app" hidden>
-  <header><div class="wrap bar"><img src="logo.png" alt="gigsy"><b>Moderacja</b><span class="who" id="who"></span><button class="btn ghost" id="out" type="button">Wyloguj</button></div></header>
+  <header><div class="wrap bar"><img src="logo.png" alt="gigsy"><b>Moderacja</b><a class="back" href="./#start">← Strona</a><span class="who" id="who"></span><button class="btn ghost" id="out" type="button">Wyloguj</button></div></header>
   <main class="wrap">
     <div class="top">
       <h1 id="ttl">Do sprawdzenia</h1>
@@ -122,7 +124,7 @@ select option{background:#120a1c}
 /* Logowanie i dane idą przez Supabase. O tym, kto jest moderatorem, decyduje tabela "admini" w bazie. */
 const SB_URL='https://nozwjbdsyvmrhpvabqba.supabase.co',SB_KEY='sb_publishable_IAC8NjyA4hmBUAK2Xmfgsw_uQ6FsA8n';
 const DOMENA='@example.com'; // login "tworca1" = konto tworca1@example.com
-const SES='gigsy-admin-sesja',DAY=864e5;
+const SES='gigsy-sesja',DAY=864e5; // ta sama sesja co na stronie: jedno logowanie do obu
 const CATS={zwierzaki:'Zwierzaki',korki:'Korepetycje',dzieci:'Pomoc przy dzieciach',dom:'Dom i ogród',zakupy:'Zakupy i sprawy',tech:'Telefon i komputer',szkola:'Pomoc dla nauczyciela',wydarzenia:'Wydarzenia'};
 const FCATS={wulgaryzmy:'Wulgaryzmy',dorosle:'Treści dla dorosłych',bezpieczenstwo:'Sygnał ostrzegawczy',przemoc:'Przemoc lub nienawiść',uzywki:'Używki',oszustwo:'Oszustwo lub spam',kontakt:'Kontakt poza serwisem',noc:'Praca w nocy',jakosc:'Bełkot'};
 const TRYB={pre:'wyraz zaczyna się od',in:'zawiera w środku',eq:'dokładnie ten wyraz',fraza:'fraza',wyjatek:'wyjątek (to słowo jest OK)'};
@@ -132,15 +134,18 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const when=t=>t?new Date(t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 
 /* ---------- sesja ---------- */
-let ses=null;try{ses=JSON.parse(sessionStorage.getItem(SES))}catch(e){}
-const keep=()=>{try{ses?sessionStorage.setItem(SES,JSON.stringify(ses)):sessionStorage.removeItem(SES)}catch(e){}};
+const readSes=()=>{try{const j=JSON.parse(localStorage.getItem(SES)||'null');return j&&j.at?{at:j.at,rt:j.rt,exp:j.exp,who:(j.email||'').replace(DOMENA,''),email:j.email||''}:null}catch(e){return null}};
+let ses=readSes();
+const keep=()=>{try{ses?localStorage.setItem(SES,JSON.stringify({at:ses.at,rt:ses.rt,exp:ses.exp,email:ses.email||ses.who})):localStorage.removeItem(SES)}catch(e){}};
 async function auth(kind,body){
   const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+kind,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Błąd logowania');
-  return{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,who:(j.user?.email||'').replace(DOMENA,'')};
+  const email=j.user?.email||(ses&&ses.email)||'';
+  return{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,who:email.replace(DOMENA,''),email};
 }
 async function api(path,opt={},retry=true){
+  if(ses&&ses.exp-Date.now()<60e3){const s2=readSes();if(s2&&s2.exp>ses.exp)ses=s2;} // strona mogła już odświeżyć sesję
   if(ses&&ses.exp-Date.now()<60e3){try{ses=await auth('refresh_token',{refresh_token:ses.rt});keep()}catch(e){logout('Sesja wygasła. Zaloguj się ponownie.');throw e}}
   const r=await fetch(SB_URL+path,{...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(ses?{Authorization:'Bearer '+ses.at}:{}),...(opt.headers||{})}});
   if(r.status===401&&retry&&ses){ses.exp=0;return api(path,opt,false)}
@@ -155,7 +160,7 @@ $('#lf').addEventListener('submit',async e=>{
   try{
     ses=await auth('password',{email:u,password:$('#lp').value});keep();
     if(!(await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'}))){logout('To konto nie ma dostępu do panelu.');return}
-    $('#lf').reset();start();
+    $('#lf').reset();$('#le').textContent='';start();
   }catch(err){$('#le').textContent=/invalid/i.test(err.message)?'Zły login albo hasło.':'Nie udało się zalogować: '+err.message;$('#lp').value=''}
   finally{b.disabled=false}
 });
@@ -234,7 +239,7 @@ function repCard(k,x,zg){
     </div>
     ${inne?`<div class="why">${inne}</div>`:''}
     ${kont.length?`<div class="kont">Autor ogłoszenia, widoczne tylko dla moderacji: ${kont.map(([a,b])=>`<b>${a}:</b> ${esc(b)}`).join(' · ')}</div>`:''}
-    <div class="acts"><button class="btn no" data-zg="zdejmij" data-id="${esc(x.id)}">Zdejmij z tablicy</button><button class="btn keep" data-zg="zostaw" data-id="${esc(x.id)}">${on?'Zostaw na tablicy':'Przywróć na tablicę'}</button><span class="by">${on?'„Zostaw” = zgłoszenie nieuzasadnione, licznik się zeruje':'„Przywróć” = zgłoszenie nieuzasadnione, licznik się zeruje'}</span></div>
+    <div class="acts"><button class="btn no" data-zg="zdejmij" data-id="${esc(x.id)}">Zdejmij z tablicy</button><button class="btn keep" data-zg="zostaw" data-id="${esc(x.id)}">${on?'Zostaw na tablicy':'Przywróć na tablicę'}</button></div>
   </article>`;
 }
 async function zgDecyzja(id,akcja){
@@ -311,8 +316,12 @@ addEventListener('keydown',e=>{
 });
 setInterval(()=>{if(ses&&!$('#app').hidden&&tab!=='filtr'&&document.visibilityState==='visible')load()},30e3);
 
-function start(){
+async function start(){
   if(!ses){$('#login').hidden=false;$('#app').hidden=true;return}
+  // zalogowany na stronie: sprawdzamy tylko, czy to admin (zwykłego użytkownika nie wylogowujemy)
+  let ok=false;try{ok=await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'})}catch(e){}
+  if(!ses)return;
+  if(!ok){ses=null;$('#login').hidden=false;$('#app').hidden=true;$('#le').textContent='Jesteś zalogowany na stronie kontem bez dostępu do panelu. Zaloguj się kontem admina.';return}
   $('#login').hidden=true;$('#app').hidden=false;$('#who').textContent='Zalogowano: '+(ses.who||'');
   load();
 }

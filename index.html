@@ -723,13 +723,14 @@ function plErr(m){
 
 /* ---------- konta (Supabase Auth) ---------- */
 const SES='gigsy-sesja';
-let ses=null,me=null,refreshing=null;
+let ses=null,me=null,refreshing=null,admin=false;
 try{ses=JSON.parse(localStorage.getItem(SES)||'null')}catch(e){}
 function saveSes(j){ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)*1000),email:(j.user&&j.user.email)||(ses&&ses.email)||''};try{localStorage.setItem(SES,JSON.stringify(ses))}catch(e){}}
-function dropSes(){ses=null;me=null;try{localStorage.removeItem(SES)}catch(e){}}
+function dropSes(){ses=null;me=null;admin=false;try{localStorage.removeItem(SES)}catch(e){}}
 async function token(){
   if(!ses)return null;
   if(Date.now()<ses.exp-60000)return ses.at;
+  try{const s2=JSON.parse(localStorage.getItem(SES)||'null');if(s2&&s2.exp>ses.exp){ses=s2;if(Date.now()<ses.exp-60000)return ses.at}}catch(e){} // panel mógł już odświeżyć sesję
   if(!refreshing)refreshing=(async()=>{
     try{const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:ses.rt})});
       if(!r.ok)throw 0;saveSes(await r.json())}catch(e){if(e===0)dropSes()} // przy braku internetu nie wylogowujemy
@@ -752,8 +753,10 @@ async function profilZRejestracji(){
 }
 async function loadMe(){
   if(!ses){me=null;accUI();return}
-  try{me=await rpc('moj_profil');if(!me&&ses)me=await profilZRejestracji()}catch(e){console.warn('gigsy:',e)}
+  try{admin=!!(await rpc('is_admin'))}catch(e){admin=false}
+  try{me=await rpc('moj_profil');if(!me&&ses&&!admin)me=await profilZRejestracji()}catch(e){console.warn('gigsy:',e)}
   accUI();
+  if(admin&&view==='konto'){location.href='admin.html';return}
   if(me&&view==='konto')loadMine();
 }
 let S={z:[],o:[]},state='load';
@@ -835,6 +838,7 @@ function route(){
   $$('[data-sub]').forEach(s=>s.hidden=s.dataset.sub!==v);
   $$('[data-tab]').forEach(a=>a.classList.toggle('on',a.dataset.tab===v));
   $$('[data-nav]').forEach(a=>a.classList.toggle('on',v.startsWith(a.dataset.nav)));
+  if(v==='konto'&&admin){location.href='admin.html';return}
   if(v==='konto'&&me)loadMine();
   window.scrollTo(0,0);
 }
@@ -901,6 +905,7 @@ function gate(k){
   const g=$(`[data-gate="${k}"]`),f=$('#form'+k),d=$('#done'+k),need=k==='O'?'mlody':'dorosly';
   let msg='';
   if(!ses)msg=`<h3>Najpierw zaloguj się</h3><p class="mut">Przeglądać ogłoszenia możesz bez konta, ale żeby dodać ${k==='O'?'ofertę':'zlecenie'}, potrzebujesz konta. Zajmie to minutę.</p><div class="actions"><a class="btn" href="#konto">Zaloguj się lub załóż konto</a></div>`;
+  else if(admin&&!me)msg=`<h3>Jesteś zalogowany jako admin</h3><p class="mut">Konto admina służy do moderacji. Żeby dodawać ogłoszenia, użyj zwykłego konta.</p><div class="actions"><a class="btn" href="admin.html">Panel admina</a></div>`;
   else if(!me)msg=`<h3>Uzupełnij profil</h3><p class="mut">Brakuje kilku informacji o tobie.</p><div class="actions"><a class="btn" href="#konto">Uzupełnij profil</a></div>`;
   else if(me.rola!==need)msg=k==='O'?`<h3>Oferty dodaje młodzież</h3><p class="mut">Masz konto osoby dorosłej, więc możesz dodać zlecenie, na które zgłoszą się młodzi.</p><div class="actions"><a class="btn" href="#dorosli-dodaj">Dodaj zlecenie</a></div>`
     :`<h3>Zlecenia dodają dorośli</h3><p class="mut">Masz konto „Chcę dorobić”, więc możesz dodać ofertę pomocy.</p><div class="actions"><a class="btn" href="#mlodzi-dodaj">Dodaj ofertę</a></div>`;
@@ -915,7 +920,8 @@ function roleSync(){
   guardSync(f);
 }
 function accUI(){
-  $('#navKonto').textContent=ses?'Moje konto':'Zaloguj się';
+  $('#navKonto').textContent=admin?'Panel admina':ses?'Moje konto':'Zaloguj się';
+  $('#navKonto').href=admin?'admin.html':'#konto';
   const H=$('#kontoH'),P=$('#kontoP');
   $('#authBox').hidden=!!me;$('#accBox').hidden=!me;
   $('#formL').hidden=!!ses||mode!=='log';$('#formR').hidden=!ses&&mode!=='rej';
@@ -962,6 +968,7 @@ $('#mine').addEventListener('click',async e=>{
 });
 async function afterLogin(){
   await loadMe();
+  if(admin){location.href='admin.html';return}
   if(me&&['mlodzi-dodaj','dorosli-dodaj'].includes(back))location.hash=back;else if(me)loadMine();
   window.scrollTo(0,0);
 }
