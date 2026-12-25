@@ -904,6 +904,11 @@ $('#formR').addEventListener('submit',e=>{e.preventDefault();const f=e.target;if
     if(!ses){
       const mail=val('r_mail');
       const j=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email:mail,password:$('#r_pass').value,data:{profil:prof}})});
+      // Supabase nie zdradza, że adres jest zajęty: zwraca pustą listę identities i nie wysyła maila
+      if(j&&!j.access_token&&Array.isArray(j.identities)&&!j.identities.length){
+        mode='log';accUI();$('#l_mail').value=mail;const i=$('#lInfo');i.hidden=false;
+        i.textContent='Konto z tym e-mailem już istnieje. Zaloguj się, a jeśli nie pamiętasz hasła, napisz do nas.';window.scrollTo(0,0);return;
+      }
       if(!j||!j.access_token){ // włączone potwierdzanie e-maila
         f.reset();mode='log';accUI();$('#l_mail').value=mail;
         const i=$('#lInfo');i.hidden=false;i.textContent=`Prawie gotowe! Wysłaliśmy link na ${mail}. Kliknij go, żeby aktywować konto (sprawdź też spam). Potem możesz się zalogować.`;
