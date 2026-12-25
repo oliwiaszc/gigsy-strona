@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>gigsy · moderacja</title>
+<meta name="claude:search" content="Panel moderacji serwisu gigsy dostępny po zalogowaniu. Moderator przegląda ogłoszenia zatrzymane przez automatyczny filtr, widzi powód zatrzymania i jednym kliknięciem zatwierdza albo odrzuca. Czarno-fioletowy, w stylu reszty serwisu.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,800;1,800&subset=latin-ext&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mut:rgba(255,255,255,.72);--card:#120a1c;--pan:#0c0614;--line:#3a2152;--acc:#c77dff;--soft:#e0aaff;--err:#ff8af0;--grad:linear-gradient(115deg,#a855f7 0%,#9333ea 45%,#7e22ce 80%,#6b21a8 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Exo 2",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;font-style:italic;line-height:1.12;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h3{font-size:20px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 0}
+.bar img{height:38px;display:block}
+.bar .who{margin-left:auto;color:var(--mut);font-size:15px}
+.btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:9px 16px;font:800 15px "Exo 2",sans-serif;cursor:pointer;background:var(--grad);color:#fff;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(147,51,234,.35)}
+.btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--acc);color:var(--acc)}
+.btn.no{background:transparent;border:2px solid var(--err);color:var(--err);box-shadow:none}
+.btn.no:hover{background:rgba(255,138,240,.12)}
+.btn kbd{font:600 12px "Exo 2";opacity:.75;border:1px solid currentColor;border-radius:5px;padding:0 5px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input{width:100%;font:16px "Exo 2",sans-serif;color:var(--ink);background:#0a0410;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+input:focus{border-color:var(--acc);outline:none}
+label{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
+/* logowanie */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(50% 60% at 80% 10%,rgba(160,32,240,.3),transparent 70%),radial-gradient(40% 60% at 10% 100%,rgba(199,125,255,.18),transparent 70%)}
+.login form{width:min(400px,100%);background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:28px;display:grid;gap:16px;box-shadow:0 0 40px rgba(147,51,234,.3)}
+.login img{width:220px;max-width:100%;margin:0 auto 4px;display:block}
+.login p{margin:0;color:var(--mut);font-size:15px;text-align:center}
+.err{color:var(--err);font-weight:700;font-size:15px;min-height:1em}
+/* panel */
+.top{padding:26px 0 0}
+.note{margin:12px 0 0;font-size:14px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.stats button{all:unset;cursor:pointer;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stats button.on{border-color:var(--acc);box-shadow:0 0 18px rgba(199,125,255,.3)}
+.stats button:focus-visible{outline:3px solid var(--acc)}
+.stats b{display:block;font-size:clamp(26px,4vw,36px);font-style:italic;line-height:1.1}
+.stats span{color:var(--mut);font-size:14px}
+.stats .q b{color:var(--acc)}
+.bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;font-size:14px;color:var(--mut)}
+.bulk .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.list{display:grid;gap:14px;padding-bottom:60px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px;overflow-wrap:anywhere}
+.item:first-child.q1{border-color:var(--acc)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut)}
+.type{font-weight:800;color:var(--soft)}
+.item p{margin:0;white-space:pre-line}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.facts b{color:var(--mut);font-weight:600}
+.why{display:grid;gap:6px;background:rgba(255,138,240,.07);border:1px solid rgba(255,138,240,.35);border-radius:12px;padding:10px 12px}
+.why div{font-size:14px}
+.why b{color:var(--err)}
+.hit{display:inline-block;background:rgba(255,138,240,.15);border-radius:6px;padding:0 6px;margin:2px 2px 0 0;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acts .by{margin-left:auto;font-size:13px;color:var(--mut)}
+.empty{text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:16px;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:20px;font-style:italic;margin-bottom:4px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kont{font-size:14px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px}
+.kont b{color:var(--soft);font-weight:600}
+.add{display:grid;grid-template-columns:2fr 1.3fr 1.3fr auto;gap:10px;align-items:end;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+select{width:100%;font:16px "Exo 2",sans-serif;color:var(--ink);background:#0a0410;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:46px}
+select option{background:#120a1c}
+.words{display:grid;gap:6px}
+.word{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.word b{font-size:16px}.word span{color:var(--mut);font-size:13px}.word .btn{margin-left:auto;min-height:36px;padding:4px 10px;font-size:13px}
+.msg{font-size:14px;color:var(--soft);min-height:1.2em}
+@media(max-width:760px){.add{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.stats span{font-size:12px}.acts .by{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+
+<section class="login" id="login">
+  <form id="lf" novalidate>
+    <img src="logo.png" alt="gigsy">
+    <p>Panel moderacji, tylko dla zespołu</p>
+    <div><label for="lu">Login</label><input id="lu" autocomplete="username" placeholder="np. tworca1" required></div>
+    <div><label for="lp">Hasło</label><input id="lp" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="le" role="alert"></div>
+    <button class="btn" type="submit">Zaloguj się</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header><div class="wrap bar"><img src="logo.png" alt="gigsy"><b>Moderacja</b><span class="who" id="who"></span><button class="btn ghost" id="out" type="button">Wyloguj</button></div></header>
+  <main class="wrap">
+    <div class="top">
+      <h1 id="ttl">Do sprawdzenia</h1>
+      <p class="note" id="hint">Ogłoszenia bez zastrzeżeń filtr publikuje sam. Tutaj trafiają tylko te, w których coś wykrył. Skróty klawiszowe dla pierwszego ogłoszenia: <b>Z</b> zatwierdź, <b>O</b> odrzuć. Odrzucone usuwają się same po 30 dniach. Lista odświeża się co 30 sekund.</p>
+    </div>
+    <div class="stats" role="tablist">
+      <button class="q" data-tab="mod" role="tab"><b id="nq">0</b><span>do sprawdzenia</span></button>
+      <button data-tab="ok" role="tab"><b id="np">0</b><span>opublikowane</span></button>
+      <button data-tab="rej" role="tab"><b id="nr">0</b><span>odrzucone</span></button>
+      <button data-tab="filtr" role="tab"><b id="nf">0</b><span>słów w filtrze</span></button>
+    </div>
+    <div class="bulk" id="bulk"></div>
+    <div class="list" id="list"></div>
+  </main>
+</div>
+
+<script>
+{
+/* Logowanie i dane idą przez Supabase. O tym, kto jest moderatorem, decyduje tabela "admini" w bazie. */
+const SB_URL='https://nozwjbdsyvmrhpvabqba.supabase.co',SB_KEY='sb_publishable_IAC8NjyA4hmBUAK2Xmfgsw_uQ6FsA8n';
+const DOMENA='@example.com'; // login "tworca1" = konto tworca1@example.com
+const SES='gigsy-admin-sesja',DAY=864e5;
+const CATS={zwierzaki:'Zwierzaki',korki:'Korepetycje',dzieci:'Pomoc przy dzieciach',dom:'Dom i ogród',zakupy:'Zakupy i sprawy',tech:'Telefon i komputer',szkola:'Pomoc dla nauczyciela',wydarzenia:'Wydarzenia'};
+const FCATS={wulgaryzmy:'Wulgaryzmy',dorosle:'Treści dla dorosłych',bezpieczenstwo:'Sygnał ostrzegawczy',przemoc:'Przemoc lub nienawiść',uzywki:'Używki',oszustwo:'Oszustwo lub spam',kontakt:'Kontakt poza serwisem',noc:'Praca w nocy',jakosc:'Bełkot'};
+const TRYB={pre:'wyraz zaczyna się od',in:'zawiera w środku',eq:'dokładnie ten wyraz',fraza:'fraza',wyjatek:'wyjątek (to słowo jest OK)'};
+const BULK=['wulgaryzmy','przemoc','dorosle','uzywki','jakosc','duplikat'];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=t=>t?new Date(t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+
+/* ---------- sesja ---------- */
+let ses=null;try{ses=JSON.parse(sessionStorage.getItem(SES))}catch(e){}
+const keep=()=>{try{ses?sessionStorage.setItem(SES,JSON.stringify(ses)):sessionStorage.removeItem(SES)}catch(e){}};
+async function auth(kind,body){
+  const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+kind,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Błąd logowania');
+  return{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,who:(j.user?.email||'').replace(DOMENA,'')};
+}
+async function api(path,opt={},retry=true){
+  if(ses&&ses.exp-Date.now()<60e3){try{ses=await auth('refresh_token',{refresh_token:ses.rt});keep()}catch(e){logout('Sesja wygasła. Zaloguj się ponownie.');throw e}}
+  const r=await fetch(SB_URL+path,{...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(ses?{Authorization:'Bearer '+ses.at}:{}),...(opt.headers||{})}});
+  if(r.status===401&&retry&&ses){ses.exp=0;return api(path,opt,false)}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.msg))||('błąd serwera '+r.status));
+  return j;
+}
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  let u=$('#lu').value.trim().toLowerCase();if(!u.includes('@'))u+=DOMENA;
+  const b=$('#lf [type=submit]');b.disabled=true;$('#le').textContent='';
+  try{
+    ses=await auth('password',{email:u,password:$('#lp').value});keep();
+    if(!(await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'}))){logout('To konto nie ma dostępu do panelu.');return}
+    $('#lf').reset();start();
+  }catch(err){$('#le').textContent=/invalid/i.test(err.message)?'Zły login albo hasło.':'Nie udało się zalogować: '+err.message;$('#lp').value=''}
+  finally{b.disabled=false}
+});
+function logout(msg){
+  if(ses)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+ses.at}}).catch(()=>{});
+  ses=null;keep();$('#app').hidden=true;$('#login').hidden=false;$('#le').textContent=msg||'';$('#lu').focus();
+}
+$('#out').addEventListener('click',()=>logout());
+
+/* ---------- dane ---------- */
+let items=[],words=[],tab='mod',clr=false,busy=false;
+const one=v=>Array.isArray(v)?v[0]:v;
+function map(r){
+  const d=r.dane||{},k=r.rodzaj==='zlecenie'?'z':'o',c=one(r.ogloszenia_kontakt)||{};
+  const x={id:r.id,title:r.tytul,desc:r.opis,city:r.miasto,dist:r.dzielnica,t:Date.parse(r.created_at),status:r.status,flags:r.powody||[],
+    mod:r.mod_kto?{by:r.mod_kto,at:Date.parse(r.mod_kiedy)}:null,kontakt:c};
+  if(k==='z')Object.assign(x,{cat:d.kat,pay:d.kwota,unit:d.kwota_za,when:d.termin,len:d.czas,freq:d.czestotliwosc,min:d.min_wiek,who:d.kto});
+  else Object.assign(x,{name:d.kto,age:d.wiek,cats:d.kategorie,days:d.dni,hours:d.godziny,rate:d.stawka,unit:d.stawka_za});
+  return{k,x};
+}
+async function load(){
+  if(busy)return;busy=true;
+  try{
+    await api('/rest/v1/ogloszenia?status=eq.rej&mod_kiedy=lt.'+new Date(Date.now()-30*DAY).toISOString(),{method:'DELETE',headers:{Prefer:'return=minimal'}}).catch(()=>{});
+    const [rows,ws]=await Promise.all([
+      api('/rest/v1/ogloszenia?select=*,ogloszenia_kontakt(*)&order=created_at.desc&limit=1000'),
+      api('/rest/v1/filtr_slowa?select=id,oryginal,s,tryb,kategoria,dodal,created_at&order=created_at.desc&limit=5000')]);
+    items=(rows||[]).map(map);words=ws||[];render();
+  }catch(e){$('#list').innerHTML=`<div class="empty"><b>Nie udało się wczytać danych</b>${esc(e.message)}</div>`}
+  finally{busy=false}
+}
+async function decide(ids,status){
+  try{await api('/rest/v1/ogloszenia?id=in.('+ids.join(',')+')',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status})})}
+  catch(e){alertBox('Nie udało się zapisać decyzji: '+e.message)}
+  load();
+}
+const alertBox=m=>{$('#bulk').innerHTML=`<span class="msg">${esc(m)}</span>`};
+
+/* ---------- widok ---------- */
+const facts=(k,x)=>k==='z'
+  ?[['Kwota',x.pay+' zł '+x.unit],['Kiedy',x.when],['Ile potrwa',x.len],['Jak często',x.freq],['Wiek',+x.min===18?'tylko 18':'od '+x.min],['Dodał(a)',x.who]]
+  :[['Kto',x.name+', '+x.age+' lat'],['Kategorie',(x.cats||[]).map(c=>CATS[c]||c).join(', ')],['Dni',(x.days||[]).join(', ')],['Godziny',x.hours],['Stawka',x.rate+' zł / '+x.unit]];
+function card({k,x},i){
+  const why=(x.flags||[]).map(f=>`<div><b>${esc(f.label)}:</b> ${(f.hits||[]).map(h=>`<span class="hit">${esc(h)}</span>`).join('')}</div>`).join('');
+  const s=x.status,c=x.kontakt||{};
+  const kont=[c.email&&['E-mail',c.email],c.telefon&&['Telefon',c.telefon],c.nazwisko&&['Nazwisko',c.nazwisko],c.opiekun_imie&&['Opiekun',c.opiekun_imie+(c.opiekun_email?' ('+c.opiekun_email+')':'')]].filter(Boolean);
+  const acts=s==='mod'
+    ?`<button class="btn" data-do="ok" data-id="${esc(x.id)}">Zatwierdź${i===0?' <kbd>Z</kbd>':''}</button><button class="btn no" data-do="rej" data-id="${esc(x.id)}">Odrzuć${i===0?' <kbd>O</kbd>':''}</button>`
+    :s==='ok'?`<button class="btn no" data-do="rej" data-id="${esc(x.id)}">Zdejmij z tablicy</button>`
+    :`<button class="btn ghost" data-do="ok" data-id="${esc(x.id)}">Jednak opublikuj</button>`;
+  const by=x.mod?`${s==='ok'?'Zatwierdził(a)':'Odrzucił(a)'} ${esc(x.mod.by)}, ${when(x.mod.at)}`:(s==='ok'?'Opublikowane automatycznie':'');
+  return `<article class="item${s==='mod'?' q1':''}">
+    <div class="meta"><span class="type">${k==='z'?'Zlecenie':'Oferta pomocy'}</span>${k==='z'?`<span>${esc(CATS[x.cat]||x.cat)}</span>`:''}<span>${esc(x.city)}${x.dist?', '+esc(x.dist):''}</span><span>dodane ${when(x.t)}</span></div>
+    <h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>
+    <div class="facts">${facts(k,x).filter(f=>f[1]!=null&&f[1]!==''&&!/undefined|null/.test(f[1])).map(f=>`<span><b>${f[0]}:</b> ${esc(f[1])}</span>`).join('')}</div>
+    ${why?`<div class="why">${why}</div>`:''}
+    ${kont.length?`<div class="kont">Widoczne tylko dla moderacji: ${kont.map(([a,b])=>`<b>${a}:</b> ${esc(b)}`).join(' · ')}</div>`:''}
+    <div class="acts">${acts}${by?`<span class="by">${by}</span>`:''}</div>
+  </article>`;
+}
+let wq='';
+function renderWords(){
+  const list=words.filter(w=>!wq||(w.oryginal||w.s).toLowerCase().includes(wq)||(w.dodal||'').toLowerCase().includes(wq));
+  $('#bulk').innerHTML='';
+  $('#list').innerHTML=`<form class="add" id="wf">
+      <div><label for="wo">Nowe słowo lub fraza</label><input id="wo" required maxlength="60" placeholder="np. trolololo"></div>
+      <div><label for="wt">Jak dopasować</label><select id="wt">${['pre','in','eq','wyjatek'].map(t=>`<option value="${t}">${TRYB[t]}</option>`).join('')}</select></div>
+      <div><label for="wk">Kategoria</label><select id="wk">${Object.entries(FCATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+      <button class="btn" type="submit">Dodaj</button>
+    </form>
+    <div class="msg" id="wm"></div>
+    <div style="margin:6px 0 12px"><label for="ws">Szukaj na liście</label><input id="ws" value="${esc(wq)}" placeholder="słowo albo login osoby, która je dodała"></div>
+    <div class="words">${list.slice(0,200).map(w=>`<div class="word"><b>${esc(w.oryginal||w.s)}</b><span>${esc(TRYB[w.tryb]||w.tryb)} · ${esc(FCATS[w.kategoria]||w.kategoria)}${w.dodal?' · dodał(a) '+esc(w.dodal)+', '+when(Date.parse(w.created_at)):' · lista startowa'}</span><button class="btn no" type="button" data-del="${esc(w.id)}">Usuń</button></div>`).join('')}
+    ${list.length>200?`<span class="msg">Pokazuję 200 z ${list.length}. Zawęź wyszukiwanie.</span>`:''}${!list.length?'<div class="empty">Nic nie znaleziono.</div>':''}</div>`;
+}
+function render(){
+  const c={mod:0,ok:0,rej:0};items.forEach(it=>c[it.x.status]++);
+  $('#nq').textContent=c.mod;$('#np').textContent=c.ok;$('#nr').textContent=c.rej;$('#nf').textContent=words.length;
+  $$('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.setAttribute('aria-selected',b.dataset.tab===tab)});
+  $('#ttl').textContent={mod:'Do sprawdzenia',ok:'Opublikowane',rej:'Odrzucone',filtr:'Słowa w filtrze'}[tab];
+  $('#hint').hidden=tab==='filtr';
+  if(tab==='filtr'){renderWords();return}
+  const list=items.filter(it=>it.x.status===tab);
+  if(tab==='mod')list.reverse(); // najstarsze najpierw
+  let bulk='';
+  if(tab==='mod'){
+    const by={};list.forEach(it=>(it.x.flags||[]).forEach(f=>{if(BULK.includes(f.cat))(by[f.cat]=by[f.cat]||{label:f.label,ids:new Set()}).ids.add(it.x.id)}));
+    const keys=Object.keys(by);
+    if(keys.length)bulk='<span>Odrzuć hurtem:</span>'+keys.map(k=>`<button class="btn no" data-bulk="${k}" data-ids="${[...by[k].ids].map(esc).join(',')}">${esc(by[k].label)} (${by[k].ids.size})</button>`).join('');
+  }
+  if(tab==='rej'&&list.length)bulk=`<button class="btn no" id="clr">${clr?'Na pewno? Kliknij jeszcze raz':'Usuń wszystkie odrzucone na zawsze'}</button>`;
+  $('#bulk').innerHTML=bulk;
+  $('#list').innerHTML=list.length?list.map(card).join(''):`<div class="empty"><b>${{mod:'Wszystko sprawdzone',ok:'Nic tu jeszcze nie ma',rej:'Brak odrzuconych'}[tab]}</b>${tab==='mod'?'Nowe ogłoszenia, w których filtr coś wykryje, pojawią się tutaj.':''}</div>`;
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;clr=false;render();return}
+  const d=e.target.closest('[data-do]');if(d){d.disabled=true;decide([d.dataset.id],d.dataset.do);return}
+  const b=e.target.closest('[data-bulk]');if(b){b.disabled=true;decide(b.dataset.ids.split(','),'rej');return}
+  const w=e.target.closest('[data-del]');if(w){w.disabled=true;try{await api('/rest/v1/filtr_slowa?id=eq.'+encodeURIComponent(w.dataset.del),{method:'DELETE',headers:{Prefer:'return=minimal'}});words=words.filter(x=>String(x.id)!==w.dataset.del);render()}catch(err){$('#wm').textContent='Nie udało się usunąć: '+err.message}return}
+  if(e.target.closest('#clr')){
+    if(!clr){clr=true;render();return}
+    clr=false;try{await api('/rest/v1/ogloszenia?status=eq.rej',{method:'DELETE',headers:{Prefer:'return=minimal'}})}catch(err){alertBox(err.message)}load();
+  }
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='wf')return;e.preventDefault();
+  const o=$('#wo').value.trim();if(o.length<2){$('#wm').textContent='Wpisz co najmniej 2 znaki.';return}
+  try{
+    await api('/rest/v1/filtr_slowa',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({oryginal:o,tryb:$('#wt').value,kategoria:$('#wt').value==='wyjatek'?'wyjatek':$('#wk').value})});
+    words=await api('/rest/v1/filtr_slowa?select=id,oryginal,s,tryb,kategoria,dodal,created_at&order=created_at.desc&limit=5000')||[];
+    render();$('#wm').textContent='Dodano „'+o+'”. Działa od razu dla nowych ogłoszeń.';
+  }catch(err){$('#wm').textContent=/duplicate|unique/i.test(err.message)?'To słowo już jest na liście.':'Nie udało się dodać: '+err.message}
+});
+document.addEventListener('input',e=>{if(e.target.id==='ws'){wq=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;renderWords();const i=$('#ws');i.focus();i.setSelectionRange(pos,pos)}});
+addEventListener('keydown',e=>{
+  if($('#app').hidden||tab!=='mod'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,button'))return;
+  const k=e.key.toLowerCase();if(k!=='z'&&k!=='o')return;
+  const first=$('#list [data-do="'+(k==='z'?'ok':'rej')+'"]');if(first){e.preventDefault();first.click()}
+});
+setInterval(()=>{if(ses&&!$('#app').hidden&&tab!=='filtr'&&document.visibilityState==='visible')load()},30e3);
+
+function start(){
+  if(!ses){$('#login').hidden=false;$('#app').hidden=true;return}
+  $('#login').hidden=true;$('#app').hidden=false;$('#who').textContent='Zalogowano: '+(ses.who||'');
+  load();
+}
+start();
+}
+</script>
+</body>
+</html>
