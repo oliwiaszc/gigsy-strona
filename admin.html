@@ -8,12 +8,12 @@
 <meta name="claude:search" content="Panel moderacji serwisu gigsy dostępny po zalogowaniu. Moderator przegląda ogłoszenia zatrzymane przez automatyczny filtr, widzi powód zatrzymania i jednym kliknięciem zatwierdza albo odrzuca. Czarno-fioletowy, w stylu reszty serwisu.">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,800;1,800&subset=latin-ext&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&subset=latin-ext&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#000;--ink:#fff;--mut:rgba(255,255,255,.72);--card:#120a1c;--pan:#0c0614;--line:#3a2152;--acc:#c77dff;--soft:#e0aaff;--err:#ff8af0;--grad:linear-gradient(115deg,#a855f7 0%,#9333ea 45%,#7e22ce 80%,#6b21a8 100%)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Exo 2",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:800;font-style:italic;line-height:1.12;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Manrope",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Unbounded",sans-serif;font-weight:700;line-height:1.12;margin:0}
 h1{font-size:clamp(28px,4vw,40px)}h3{font-size:20px}
 [hidden]{display:none!important}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
@@ -21,14 +21,14 @@ header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);backdrop-filte
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 0}
 .bar img{height:38px;display:block}
 .bar .who{margin-left:auto;color:var(--mut);font-size:15px}
-.btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:9px 16px;font:800 15px "Exo 2",sans-serif;cursor:pointer;background:var(--grad);color:#fff;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(147,51,234,.35)}
+.btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:9px 16px;font:800 15px "Manrope",sans-serif;cursor:pointer;background:var(--grad);color:#fff;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(147,51,234,.35)}
 .btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none}
 .btn.ghost:hover{border-color:var(--acc);color:var(--acc)}
 .btn.no{background:transparent;border:2px solid var(--err);color:var(--err);box-shadow:none}
 .btn.no:hover{background:rgba(255,138,240,.12)}
-.btn kbd{font:600 12px "Exo 2";opacity:.75;border:1px solid currentColor;border-radius:5px;padding:0 5px}
+.btn kbd{font:600 12px "Manrope";opacity:.75;border:1px solid currentColor;border-radius:5px;padding:0 5px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input{width:100%;font:16px "Exo 2",sans-serif;color:var(--ink);background:#0a0410;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+input{width:100%;font:16px "Manrope",sans-serif;color:var(--ink);background:#0a0410;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
 input:focus{border-color:var(--acc);outline:none}
 label{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
 /* logowanie */
@@ -44,7 +44,7 @@ label{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
 .stats button{all:unset;cursor:pointer;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .stats button.on{border-color:var(--acc);box-shadow:0 0 18px rgba(199,125,255,.3)}
 .stats button:focus-visible{outline:3px solid var(--acc)}
-.stats b{display:block;font-size:clamp(26px,4vw,36px);font-style:italic;line-height:1.1}
+.stats b{display:block;font-family:"Unbounded",sans-serif;font-size:clamp(24px,3.6vw,32px);line-height:1.1}
 .stats span{color:var(--mut);font-size:14px}
 .stats .q b{color:var(--acc)}
 .bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;font-size:14px;color:var(--mut)}
@@ -64,12 +64,12 @@ label{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .acts .by{margin-left:auto;font-size:13px;color:var(--mut)}
 .empty{text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:16px;color:var(--mut)}
-.empty b{display:block;color:var(--ink);font-size:20px;font-style:italic;margin-bottom:4px}
+.empty b{display:block;color:var(--ink);font-size:18px;font-family:"Unbounded",sans-serif;margin-bottom:4px}
 .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 .kont{font-size:14px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px}
 .kont b{color:var(--soft);font-weight:600}
 .add{display:grid;grid-template-columns:2fr 1.3fr 1.3fr auto;gap:10px;align-items:end;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-select{width:100%;font:16px "Exo 2",sans-serif;color:var(--ink);background:#0a0410;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:46px}
+select{width:100%;font:16px "Manrope",sans-serif;color:var(--ink);background:#0a0410;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:46px}
 select option{background:#120a1c}
 .words{display:grid;gap:6px}
 .word{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
