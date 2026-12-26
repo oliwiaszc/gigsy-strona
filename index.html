@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#000000">
 <title>Gigsy</title>
 <meta name="claude:search" content="Serwis ogłoszeń z drobnymi zleceniami dla młodzieży w wieku 15–18 lat, w stylu portalu z ogłoszeniami. Najpierw wybierasz, czy chcesz dorobić, czy szukasz pomocy; potem przeglądasz i filtrujesz ogłoszenia po wieku, kategorii i mieście albo dodajesz własne przez przejrzysty formularz. Wygląda jak tablica ogłoszeń z kartkami do oderwania, w kolorach fioletu i czerni, z białym tekstem i logo gigsy.">
-<link rel="icon" href="icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=4">
+<link rel="icon" type="image/png" sizes="256x256" href="icon.png?v=4">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;800&subset=latin-ext&display=swap" rel="stylesheet">
 <style>
@@ -97,7 +99,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.9);backdrop-filte
 .note dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .note.o dl{grid-template-columns:repeat(2,minmax(0,1fr))}
 .note dt{font-size:13px;color:var(--mut)}
-.note dd{margin:0;font-weight:800;font-size:15px}
+.note dd{margin:0;font-weight:800;font-size:15px;line-height:1.3}
 .note .pay{color:var(--cyan)}
 .note.o .pay{color:#e0aaff}
 .tear{margin:auto -18px 0;border-top:2px dashed var(--line);padding:10px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -768,8 +770,8 @@ function doneMsg(k,ok){const d=$('#done'+k);$$('[data-pub]',d).forEach(x=>x.hidd
 const plural=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
 const ago=t=>{const d=Math.floor((Date.now()-t)/D);return d<1?'dzisiaj':d===1?'wczoraj':d+' '+plural(d,'dzień','dni','dni')+' temu'};
 
-const cardZ=z=>`<article class="note z" data-det="z:${esc(z.id)}"><div class="nt"><span class="tag">${esc(CATS[z.cat]||z.cat)}</span><span>${esc(z.city)}${z.dist?', '+esc(z.dist):''}</span></div><h3>${esc(z.title)}</h3><p>${esc(z.desc)}</p><dl><div><dt>Kwota</dt><dd class="pay nw">${esc(z.pay)} zł <span class="small">${esc(z.unit)}</span></dd></div><div><dt>Kiedy</dt><dd>${esc(z.when)}</dd></div><div><dt>Wiek</dt><dd class="nw">${+z.min===18?'18 lat':'od '+esc(z.min)+' lat'}</dd></div></dl><div class="tear"><span>${esc(z.who)}, ${ago(z.t)}</span><span class="bt"><button class="btn" type="button" data-apply="${esc(z.id)}">Zgłoś się</button></span></div></article>`;
-const cardO=o=>`<article class="note o" data-det="o:${esc(o.id)}"><div class="who2"><span class="av">${esc((o.name||'?')[0])}</span><div><b>${esc(o.name)}</b><span>${esc(o.age)} lat, ${esc(o.city)}${o.dist?', '+esc(o.dist):''}</span></div></div><h3>${esc(o.title)}</h3><p>${esc(o.desc)}</p><div class="tags">${(o.cats||[]).map(c=>`<span class="tag">${esc(CATS[c]||c)}</span>`).join('')}</div><dl><div><dt>Kiedy</dt><dd>${esc((o.days||[]).join(', '))}${o.hours?', '+esc(o.hours):''}</dd></div><div><dt>Stawka</dt><dd class="pay nw">${esc(o.rate)} zł <span class="small">/ ${esc(o.unit)}</span></dd></div></dl><div class="tear"><span>${ago(o.t)}</span><span class="bt"><button class="btn" type="button" data-contact="${esc(o.id)}">Zaproponuj zadanie</button></span></div></article>`;
+const cardZ=z=>`<article class="note z" data-det="z:${esc(z.id)}"><div class="nt"><span class="tag">${esc(CATS[z.cat]||z.cat)}</span><span>${esc(z.city)}${z.dist?', '+esc(z.dist):''}</span></div><h3>${esc(z.title)}</h3><p>${esc(z.desc)}</p><dl><div><dt>Kwota</dt><dd class="pay"><span class="nw">${esc(z.pay)} zł</span> <span class="small nw">${esc(z.unit)}</span></dd></div><div><dt>Kiedy</dt><dd>${esc(z.when)}</dd></div><div><dt>Wiek</dt><dd>${+z.min===18?'18 lat':'od <span class="nw">'+esc(z.min)+' lat</span>'}</dd></div></dl><div class="tear"><span>${esc(z.who)}, ${ago(z.t)}</span><span class="bt"><button class="btn" type="button" data-apply="${esc(z.id)}">Zgłoś się</button></span></div></article>`;
+const cardO=o=>`<article class="note o" data-det="o:${esc(o.id)}"><div class="who2"><span class="av">${esc((o.name||'?')[0])}</span><div><b>${esc(o.name)}</b><span>${esc(o.age)} lat, ${esc(o.city)}${o.dist?', '+esc(o.dist):''}</span></div></div><h3>${esc(o.title)}</h3><p>${esc(o.desc)}</p><div class="tags">${(o.cats||[]).map(c=>`<span class="tag">${esc(CATS[c]||c)}</span>`).join('')}</div><dl><div><dt>Kiedy</dt><dd>${esc((o.days||[]).join(', '))}${o.hours?', '+esc(o.hours):''}</dd></div><div><dt>Stawka</dt><dd class="pay"><span class="nw">${esc(o.rate)} zł</span> <span class="small nw">/ ${esc(o.unit)}</span></dd></div></dl><div class="tear"><span>${ago(o.t)}</span><span class="bt"><button class="btn" type="button" data-contact="${esc(o.id)}">Zaproponuj zadanie</button></span></div></article>`;
 const empty=t=>`<div class="empty">${state==='load'?'Wczytuję ogłoszenia…':state==='err'?'<b>Nie udało się wczytać ogłoszeń.</b><br>Sprawdź połączenie z internetem i odśwież stronę.':'<b>Nic tu nie pasuje.</b><br>'+t}</div>`;
 
 /* selects */
