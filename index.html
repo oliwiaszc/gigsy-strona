@@ -35,7 +35,7 @@ a{color:inherit}
 header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.9);backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid var(--line)}
 .nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
 .logo{display:flex;align-items:center;gap:8px;font:600 24px var(--fh);text-decoration:none;margin-right:auto}
-.logo img{display:block;height:44px;width:auto;filter:drop-shadow(0 0 8px rgba(199,125,255,.35))}
+.logo img{display:block;height:52px;width:auto;filter:drop-shadow(0 0 8px rgba(199,125,255,.35))}
 .nav a.l{text-decoration:none;padding:10px 4px;font-weight:600;opacity:.8;border-bottom:3px solid transparent}
 .nav a.l:hover,.nav a.l.on{opacity:1;border-image:var(--grad) 1}
 /* buttons */
@@ -48,8 +48,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.9);backdrop-filte
 :focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 /* hero board */
 .board{background:radial-gradient(60% 80% at 85% 10%,rgba(185,60,255,.28),transparent 70%),radial-gradient(50% 70% at 5% 100%,rgba(199,125,255,.22),transparent 70%),var(--navy);color:#fff}
-.hero h1{max-width:20ch}
-.hero p.lead{font-size:18px;max-width:58ch;color:rgba(255,255,255,.85);margin:14px 0 28px}
+.hero h1{max-width:20ch;margin-bottom:clamp(22px,3vw,36px)}
 .choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
 .pick{position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:2px solid transparent;border-radius:18px;padding:34px clamp(18px,3vw,32px) 0;background:linear-gradient(#1a0b2a,#0a0410) padding-box,linear-gradient(135deg,#e0aaff,#9d4edd 55%,#7b2cbf) border-box;box-shadow:0 0 28px rgba(199,125,255,.25);transition:transform .2s,box-shadow .2s}
 .pick.k{background:linear-gradient(#1a0b2a,#0a0410) padding-box,linear-gradient(135deg,#7b2cbf,#c77dff 55%,#e0aaff) border-box;box-shadow:0 0 28px rgba(185,60,255,.3)}
@@ -61,11 +60,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.9);backdrop-filte
 .pick.k .who{color:#e0aaff}
 .pick h2{font-size:clamp(24px,3.2vw,36px);margin:4px 0 10px}
 .pick p{margin:0 0 18px;max-width:42ch;color:rgba(255,255,255,.85)}
-.pick .go{align-self:flex-start;margin-bottom:22px}
-.slips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px dashed rgba(255,255,255,.35);margin:auto calc(-1*clamp(18px,3vw,32px)) 0}
-.slips span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;font-weight:600;color:rgba(255,255,255,.85);padding:12px 0;height:120px;display:flex;align-items:center;justify-content:flex-start;border-left:1px dashed rgba(255,255,255,.3);margin:0 auto;width:100%;text-align:left;padding-left:calc(50% - 10px)}
-.slips span:first-child{border-left:0}
-.pick .slips span:nth-child(2){transform:rotate(180deg) translateY(-6px)}
+.pick .go{align-self:flex-start;margin-bottom:30px}
 @media(prefers-reduced-motion:reduce){.pick,.pick:hover,.btn{transition:none;transform:none}}
 .trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;font-size:15px;color:rgba(255,255,255,.85)}
 .trust b{color:var(--cyan)}
@@ -193,7 +188,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 @media(hover:none){.pick:hover{transform:none}.note:hover{box-shadow:none}}
 @media(max-width:820px){
   header .nav{flex-wrap:wrap;gap:10px;padding:8px max(16px,env(safe-area-inset-left))}
-  .logo img{height:36px}
+  .logo img{height:42px}
   .nav a.l:not(.acc){display:none}
   .nav a.l.acc{padding:7px 14px;font-size:15px}
   .burger{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;padding:0}
@@ -218,7 +213,6 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 @media(max-width:600px){
   body{font-size:15.5px}
   .band{padding:24px 16px}
-  .hero p.lead{font-size:16px;margin:10px 0 22px}
   .pick{padding-top:30px}
   .pick p{font-size:15px}
   .trust{flex-direction:column;gap:6px}
@@ -264,7 +258,7 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
 .foot a:hover{opacity:1;color:var(--cyan)}
 .foot p{opacity:.85;margin:8px 0;font-size:15px}
 @media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.filters{position:static}.foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.foot>div:first-child{grid-column:1/-1}}
-@media(max-width:700px){.choose,.how,.row2,.row3{grid-template-columns:minmax(0,1fr)}.slips span{height:96px}}
+@media(max-width:700px){.choose,.how,.row2,.row3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.note dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.foot{grid-template-columns:minmax(0,1fr)}.nav a.l{padding:8px 2px;font-size:15px}}
 </style>
 </head>
@@ -287,21 +281,18 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
   <div class="band board hero">
     <div class="wrap">
       <h1>Drobne zlecenia w okolicy dla młodzieży 15–18 lat</h1>
-      <p class="lead">Spacer z psem, korki dla młodszego ucznia, pomoc w ogrodzie. Sąsiedzi szukają pomocy, a młodzi chcą dorobić na swoje cele. Wybierz, kim jesteś:</p>
       <div class="choose">
         <a class="pick" href="#mlodzi">
           <span class="who">Mam 15–18 lat</span>
           <h2>Chcę dorobić</h2>
           <p>Przeglądaj zlecenia od dorosłych z okolicy albo dodaj swoją ofertę pomocy i poczekaj na propozycje.</p>
           <span class="btn go">Przejdź do zleceń</span>
-          <div class="slips" aria-hidden="true"><span>Spacer z psem</span><span>Korepetycje</span><span>Zakupy</span><span>Ogród</span></div>
         </a>
         <a class="pick k" href="#dorosli">
           <span class="who">Jestem osobą dorosłą</span>
           <h2>Szukam pomocy</h2>
           <p>Znajdź młodego pomocnika do drobnego zadania albo dodaj zlecenie, na które młodzi mogą się zgłosić.</p>
           <span class="btn go">Znajdź pomocnika</span>
-          <div class="slips" aria-hidden="true"><span>Dodaj zlecenie</span><span>Wybierz wiek</span><span>Napisz</span><span>Gotowe</span></div>
         </a>
       </div>
       <div class="trust"><span><b>Zgoda opiekuna</b> przy każdym zgłoszeniu osoby niepełnoletniej</span><span><b>Lekkie zadania</b> na kilka godzin</span><span><b>Kontakt przez serwis</b>, bez publikowania numerów</span></div>
@@ -309,15 +300,6 @@ footer{background:var(--navy2);color:#fff;border-top:1px solid var(--line)}
   </div>
 
   <div class="band">
-    <div class="wrap">
-      <div class="sec-h"><h2>Najnowsze zlecenia</h2><a class="btn ghost" href="#mlodzi">Wszystkie zlecenia</a></div>
-      <div class="grid" id="homeZ"></div>
-      <div class="sec-h" style="margin-top:40px"><h2>Młodzi gotowi pomóc</h2><a class="btn ghost" href="#dorosli">Wszyscy pomocnicy</a></div>
-      <div class="grid" id="homeO"></div>
-    </div>
-  </div>
-
-  <div class="band" style="padding-top:0">
     <div class="wrap">
       <h2 style="margin-bottom:18px">Jak to działa w obie strony</h2>
       <div class="how">
@@ -814,12 +796,7 @@ function renderO(){
   $('#ocount').textContent=`Znaleziono ${r.length} ${plural(r.length,'pomocnika','pomocników','pomocników')}`;
   $('#listO').innerHTML=r.length?r.map(cardO).join(''):empty('Zmień filtry albo dodaj zlecenie, na które młodzi sami się zgłoszą.');
 }
-function renderHome(){
-  const hz=allZ().sort((a,b)=>b.t-a.t).slice(0,3),ho=allO().sort((a,b)=>b.t-a.t).slice(0,3);
-  $('#homeZ').innerHTML=hz.length?hz.map(cardZ).join(''):empty('Nie ma jeszcze zleceń. Dodaj pierwsze!');
-  $('#homeO').innerHTML=ho.length?ho.map(cardO).join(''):empty('Nikt jeszcze nie dodał oferty. Bądź pierwszy!');
-}
-const all=()=>{renderZ();renderO();renderHome()};
+const all=()=>{renderZ();renderO()};
 ['#zq','#zcat','#zcity','#zsort'].forEach(s=>$(s).addEventListener('input',renderZ));
 $$('input[name=zage]').forEach(i=>i.addEventListener('change',renderZ));
 ['#oq','#ocat','#ocity','#osort'].forEach(s=>$(s).addEventListener('input',renderO));
